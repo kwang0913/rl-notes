@@ -1,14 +1,16 @@
 <style>
 /* Body text: a serif face that matches KaTeX's Computer Modern math. */
-/* Latin Modern Roman is bundled in fonts/ so that every export uses it (see fonts/README.md). */
-@font-face { font-family: "Latin Modern Roman"; src: url("fonts/lmroman10-regular.otf"); font-weight: normal; font-style: normal; }
-@font-face { font-family: "Latin Modern Roman"; src: url("fonts/lmroman10-italic.otf"); font-weight: normal; font-style: italic; }
-@font-face { font-family: "Latin Modern Roman"; src: url("fonts/lmroman10-bold.otf"); font-weight: bold; font-style: normal; }
-@font-face { font-family: "Latin Modern Roman"; src: url("fonts/lmroman10-bolditalic.otf"); font-weight: bold; font-style: italic; }
+/* New Computer Modern (Book weight) is bundled in fonts/ so that every export uses it (see fonts/README.md). */
+@font-face { font-family: "New Computer Modern"; src: url("fonts/NewCM10-Book.otf"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "New Computer Modern"; src: url("fonts/NewCM10-BookItalic.otf"); font-weight: normal; font-style: italic; }
+@font-face { font-family: "New Computer Modern"; src: url("fonts/NewCM10-Bold.otf"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "New Computer Modern"; src: url("fonts/NewCM10-BoldItalic.otf"); font-weight: bold; font-style: italic; }
 .markdown-preview, .markdown-preview h1, .markdown-preview h2, .markdown-preview h3,
 .markdown-preview h4, .markdown-preview h5, .markdown-preview table {
-  font-family: "Latin Modern Roman", "LM Roman 10", "STIX Two Text", "Source Serif 4", Georgia, serif;
+  font-family: "New Computer Modern", "Latin Modern Roman", "LM Roman 10", "STIX Two Text", "Source Serif 4", Georgia, serif;
 }
+/* Math at the size of the text: the body face is the same Computer Modern design as KaTeX (whose default is 1.21em) */
+.markdown-preview .katex { font-size: 1em; }
 @media print {
   .markdown-preview { font-size: 10pt !important; }
 }
@@ -120,7 +122,7 @@ These notes follow the computational and statistical bottlenecks created by this
 
 Every method along this chain also consumes data whose origin limits what it can learn; [Section 3.4](#sec-3-4) treats the reuse of data from another policy.
 
-Two independent distinctions recur throughout. **Policy evaluation** estimates the expected long-term reward of a fixed policy, whereas **control** searches for a better policy. **Planning** computes or simulates consequences with an environment **model**, a representation of the transition-and-reward law that is known or learned, whereas **learning** uses experience obtained by interacting with the environment. Each combination occurs; the table gives one example of each. **Model-free** methods learn values or policies from experience without a model to plan with. An interaction environment that is itself a simulator does not by itself make a method model-based.
+Two independent distinctions recur throughout. **Policy evaluation** estimates the expected long-term reward of a fixed policy, whereas **control** searches for a better policy. **Planning** computes or simulates consequences with an environment **model**, a representation of the transition-and-reward law that is known or learned, whereas **learning** uses experience obtained by interacting with the environment. **Model-free** methods learn values or policies from experience without a model to plan with. An interaction environment that is itself a simulator does not by itself make a method model-based. Each combination of the two distinctions occurs; the table gives one example of each.
 
 <div class="keep">
 
@@ -156,7 +158,7 @@ One iteration collects data (1), evaluates (2), improves (3), fits (4), and coll
 <div class="figure">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 18, "padding": 5, "wrappingWidth": 360}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 18, "padding": 5, "wrappingWidth": 360}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     C1["1 MDP and objective"] --> C2["2 Dynamic programming<br/><i>model known: compute</i>"]
     C2["2 Dynamic programming<br/><i>model known: compute</i>"] --> C3["3 MC, TD, Q-learning<br/><i>no model: sample</i>"]
@@ -209,7 +211,7 @@ Each extension lists its own prerequisites in its opening box; the extensions an
 
 ## Notation at a glance
 
-This page collects the symbols whose primary meaning is the same throughout the notes (a few, such as \(\alpha\), \(\beta\), \(\epsilon\), and \(\mu\), also have secondary meanings listed in [Appendix A](#appendix-a)); uppercase letters denote random variables and lowercase letters their realized values, and a hat marks an estimate (\(\widehat V\), \(\widehat A\)).
+This page collects the symbols whose primary meaning is the same throughout the notes. A few, such as \(\alpha\), \(\beta\), \(\epsilon\), and \(\mu\), also have secondary meanings, listed in [Appendix A](#appendix-a). Uppercase letters denote random variables and lowercase letters their realized values; a hat marks an estimate (\(\widehat V\), \(\widehat A\)).
 
 | Symbol | Meaning | First defined |
 |---|---|---|
@@ -861,7 +863,7 @@ The second inequality holds for every \(n\ge1\). As \(n\to\infty\), the reward s
 
 *Proof.* Let \(\pi_{k+1}\) be the greedy policy chosen from \(Q^{\pi_k}\). It satisfies the premise of [Proposition 2.12](#prop-2-9), so \(V^{\pi_{k+1}}\ge V^{\pi_k}\). If \(\pi_k\) is not greedy for \(Q^{\pi_k}\), then at some state \(\max_aQ^{\pi_k}(s,a)>V^{\pi_k}(s)\), so the first inequality of [Eq. (2.6)](#eq-2-5) is strict there and the value vector increases strictly at that state. Hence no deterministic policy is visited twice before a policy that is greedy for its own action values is reached, and there are finitely many deterministic policies. Policy iteration therefore ends at a policy \(\pi_k\) that is greedy for \(Q^{\pi_k}\); then \(V^{\pi_k}(s)=\max_aQ^{\pi_k}(s,a)\) at every \(s\), that is, \(\mathcal T^*V^{\pi_k}=V^{\pi_k}\), so \(V^{\pi_k}=V^*\) by uniqueness of the fixed point ([Proposition 2.7](#prop-2-6)) and \(\pi_k\) is optimal. \(\square\)
 
-[Algorithm 2.2](#alg-2-1) states the complete loop. With approximate evaluation the stop test may never pass, so cap the number of iterations; [Theory 2.14](#theory-2-11) below bounds what the evaluation error can cost.
+With approximate evaluation the stop test of [Algorithm 2.2](#alg-2-1) may never pass, so the loop is capped at \(K_{\max}\) iterations; [Theory 2.14](#theory-2-11) below bounds what the evaluation error can cost.
 
 <a id="alg-2-1"></a>
 
@@ -1042,7 +1044,7 @@ The proviso in [Eq. (3.1)](#eq-3-1) is a requirement on the data: reweighting ca
 > - **Fixes:** dynamic programming's model requirement and Monte Carlo's delayed, high-variance feedback.
 > - **Idea:** bootstrap from one observed reward plus the current estimate at the next state; \(\lambda\) interpolates back to Monte Carlo.
 > - **Data:** on-policy stream
-> - **Cost:** bootstrap bias; off-policy use needs corrections and coverage, data that contain the actions the update needs ([Section 3.4](#sec-3-4)).
+> - **Cost:** bootstrap bias; off-policy use needs corrections and coverage (data that contain the actions the update needs; [Section 3.4](#sec-3-4)).
 > - **Knobs:** step size \(\alpha\), \(\lambda\).
 
 Monte Carlo must wait for termination. **Temporal-difference (TD) learning** instead replaces the unobserved tail of a return by a current value estimate.
@@ -1235,9 +1237,9 @@ At \(\lambda=1\) the right side is the every-visit Monte Carlo error. When \(\wi
 > - **Cost:** SARSA learns the value of the exploring policy; Q-learning has maximization bias and, because its greedy target is off-policy, can diverge once values share parameters ([Section 4.1](#sec-4-1-3)).
 > - **Knobs:** \(\epsilon\) schedule, step size \(\alpha\).
 
-**Why action values.** TD becomes model-free control when it updates action values and acts greedily on them. Greedy improvement from state values needs the model: finding the maximizing action in \((\mathcal T^*V)(s)\) of [Eq. (2.3)](#eq-2-3) requires \(p\) for a one-step lookahead. An action-value table stores that lookahead directly, so \(\arg\max_aQ(s,a)\) improves the policy without a model. The price is one estimate per state–action pair instead of one per state, a trade that every model-free value-based control method of Part II, through DQN, makes.
+**Why action values.** TD becomes model-free control when it updates action values and acts greedily on them. Greedy improvement from state values needs the model: finding the maximizing action in \((\mathcal T^*V)(s)\) of [Eq. (2.3)](#eq-2-3) requires \(p\) for a one-step lookahead. An action-value table stores that lookahead directly, so \(\arg\max_aQ(s,a)\) improves the policy without a model. The price is one estimate per state–action pair instead of one per state; every model-free value-based control method in Part II, DQN included, pays it.
 
-**Data, targets, and updates.** SARSA and Q-learning sample the action-value Bellman equations (the second lines of [Eq. (2.1)](#eq-2-1) and [Eq. (2.2)](#eq-2-2)), one transition per update, as TD(0) samples \(\mathcal T^\pi\) for state values: given \((s_t,a_t)\), the Q-learning target below has mean \((\mathcal T^*\widehat Q)(s_t,a_t)\), and the SARSA target (with \(a_{t+1}\sim\pi\)) and the Expected-SARSA target have mean \((\mathcal T^\pi\widehat Q)(s_t,a_t)\), the action-value operators of [Eq. (2.4)](#eq-new-q-operators). For a transition \((s_t,a_t,r_{t+1},s_{t+1},d_{t+1})\), the three targets below (SARSA, Q-learning, Expected SARSA) have the form \(r_{t+1}+\gamma(1-d_{t+1})\times(\text{continuation})\); they differ only in how the continuation action is chosen.
+**Data, targets, and updates.** SARSA and Q-learning sample the action-value Bellman equations (the second lines of [Eq. (2.1)](#eq-2-1) and [Eq. (2.2)](#eq-2-2)), one transition per update, as TD(0) samples \(\mathcal T^\pi\) for state values. Given \((s_t,a_t)\), the Q-learning target below has mean \((\mathcal T^*\widehat Q)(s_t,a_t)\), and the SARSA target (with \(a_{t+1}\sim\pi\)) and the Expected-SARSA target have mean \((\mathcal T^\pi\widehat Q)(s_t,a_t)\), the action-value operators of [Eq. (2.4)](#eq-new-q-operators). For a transition \((s_t,a_t,r_{t+1},s_{t+1},d_{t+1})\), the three targets below (SARSA, Q-learning, Expected SARSA) have the form \(r_{t+1}+\gamma(1-d_{t+1})\times(\text{continuation})\); they differ only in how the continuation action is chosen.
 
 - **SARSA** (state–action–reward–state–action, named for the five variables in its update) uses the *sampled* next action \(a_{t+1}\) of the behavior policy ([Rummery and Niranjan, 1994](#ref-rummery-1994)), so it evaluates the policy that is actually executed.
 - **Q-learning** uses the *greedy* continuation, which evaluates the greedy policy while behavior may explore.
@@ -1334,7 +1336,13 @@ The Expected SARSA expectation requires summing over all next actions. Choosing 
 
 </div>
 
-**Soft maxima.** Part (i) is also Jensen's inequality for the convex function \(\max_a\), so it extends to every convex smooth maximum. An example is the soft value \(\eta\log\sum_a e^{\widehat Q(s,a)/\eta}\) used in later chapters, with temperature \(\eta>0\) (the penalty coefficient of [Proposition 6.2](#prop-6-2); SAC writes it \(\alpha_{\mathrm{ent}}\), [Section 7.3](#sec-7-3)). Hence \(\mathbb E\bigl[\eta\log\sum_ae^{\widehat Q(s,a)/\eta}\bigr]\ge\eta\log\sum_ae^{Q_{\mathrm{true}}(s,a)/\eta}\), so the soft value of noisy estimates overestimates the soft value of the error-free action values. Exponentiated advantage weights show the same effect ([Section 8.4](#sec-8-4), [Example B.8.6](#ex-b-8-6)).
+**Soft maxima.** Part (i) is also Jensen's inequality for the convex function \(\max_a\), so it extends to every convex smooth maximum. An example is the soft value \(\eta\log\sum_a e^{\widehat Q(s,a)/\eta}\) used in later chapters, with temperature \(\eta>0\) (the penalty coefficient of [Proposition 6.2](#prop-6-2); SAC writes it \(\alpha_{\mathrm{ent}}\), [Section 7.3](#sec-7-3)). Hence
+
+\[
+\mathbb E\left[\eta\log\sum_ae^{\widehat Q(s,a)/\eta}\right]\ge\eta\log\sum_ae^{Q_{\mathrm{true}}(s,a)/\eta},
+\]
+
+so the soft value of noisy estimates overestimates the soft value of the error-free action values. Exponentiated advantage weights show the same effect ([Section 8.4](#sec-8-4), [Example B.8.6](#ex-b-8-6)).
 
 **Limits.** Tabular convergence is asymptotic and needs every pair updated infinitely often, which is a requirement on the data; the optional extension on exploration ([Section E2.3](#sec-9-4)) takes up which transitions arrive at all. Reuse of behavior data also needs coverage of the relevant state–action pairs, the subject of [Section 3.4](#sec-3-4).
 
@@ -1343,7 +1351,7 @@ The Expected SARSA expectation requires summing over all next actions. Choosing 
 
 #### 3.4 Reusing data from another policy
 
-Q-learning just learned the values of the greedy policy from data that an exploring policy generated, so some reuse of another policy's data is evidently valid. Whether an update stays valid on data the current policy did not generate depends on what the update does with them, and the central difficulty is that observed data constrain values only at the observed actions ([Example 3.9](#coverage-counterexample) below). This section defines the coverage condition ([Definition 3.7](#def-9-1)), states the three routes by which an update can use such data ([Proposition 3.8](#prop-9-2)), two of which depend on coverage, and works the importance-ratio and off-policy TD cases.
+Q-learning learns the values of the greedy policy from data that an exploring policy generates, so some reuse of another policy's data is evidently valid. Whether an update stays valid on data the current policy did not generate depends on what the update does with them, and the central difficulty is that observed data constrain values only at the observed actions ([Example 3.9](#coverage-counterexample) below). This section defines the coverage condition ([Definition 3.7](#def-9-1)), states the three routes by which an update can use such data ([Proposition 3.8](#prop-9-2)), two of which depend on coverage, and works the importance-ratio and off-policy TD cases.
 
 Two further terms complete the vocabulary of [Definition 3.1](#def-3-1): learning is **online** when new interaction is collected during training and **offline** when the dataset is fixed. The two axes are independent: storing and reusing experience, as in a replay buffer, does not make learning offline.
 
@@ -2350,7 +2358,7 @@ The usual justification for dropping \(\gamma^t\), also adopted in the GAE paper
 
 - The score-function identity gives \(\nabla_\theta J\) from the policy's own log probabilities and sampled returns; the dynamics enter only through samples, so any reward signal, including black-box ones, can train a policy.
 - Causality lets each score be weighted by its own future return only, and replacing that return by \(Q^{\pi_\theta}\) gives the policy-gradient theorem with weights \(\omega_\gamma^{\pi_\theta}/(1-\gamma)\).
-- An action-independent baseline leaves the expected gradient unchanged and acts as a control variate; \(b=V^{\pi_\theta}\) turns \(Q\) into the advantage, but a baseline fitted on the batch it serves can break the argument.
+- An action-independent baseline leaves the expected gradient unchanged and is a control variate; \(b=V^{\pi_\theta}\) turns \(Q\) into the advantage, but a baseline fitted on the batch it serves can break the argument.
 - Actor–critic replaces the complete return by a one-step bootstrapped residual: it removes most return noise but lets critic error bias the actor, so the critic must track a slower-moving actor.
 - With an exact critic every GAE\((\gamma,\lambda)\) estimate has the true advantage as its conditional mean, so \(\lambda\) only moves variance; with an approximate critic it trades critic bias against sampling noise.
 - Practical losses drop \(\gamma^t\) and average stored steps equally, so their expected update generally differs from \(\nabla_\theta J\) ([Remark 5.7](#rem-5-3)). Every method here uses each fresh on-policy batch once; [Chapter 6](#sec-6) controls the step, which lets PPO reuse a batch for several epochs, and [Chapter 7](#sec-7) removes the on-policy restriction.
@@ -2406,7 +2414,7 @@ Entropy and KL divergence measure and limit a policy change, and the exponential
 D_{\mathrm{KL}}(P\,\|\,P'):=\mathbb E_{A\sim P}\!\left[\log\frac{P(A)}{P'(A)}\right].
 \]
 
-\(\mathcal H(\pi(\cdot\mid s))\) is a policy's action entropy at \(s\). For densities, \(\mathcal H\) is differential entropy: it depends on the base measure and the action coordinates and can be negative ([Appendix B.5](#appendix-b-5)). KL is directional: it averages the log ratio under its first argument and is infinite where that argument has mass the second lacks. Because the two directions have different minimizers when KL serves as a penalty or a fitting loss, each later use names it by its arguments (old-to-new, target-to-actor), and the comparison table of [Section 8.5](#kl-direction-table) lists the one each method uses.
+\(\mathcal H(\pi(\cdot\mid s))\) is a policy's action entropy at \(s\). For densities, \(\mathcal H\) is differential entropy: it depends on the base measure and the action coordinates and can be negative ([Appendix B.5](#appendix-b-5)). KL is directional: it averages the log ratio under its first argument and is infinite where that argument has mass the second lacks. Because the two directions have different minimizers when KL is used as a penalty or a fitting loss, each later use names it by its arguments (old-to-new, target-to-actor), and the comparison table of [Section 8.5](#kl-direction-table) lists the one each method uses.
 
 <a id="exponential-tilt-identity"></a>
 
@@ -2560,7 +2568,7 @@ The surrogate retains the old probability \(p_{\mathrm{go}}\) of reaching the se
 :=\{(s_i,a_i,\widehat A_i)\}_{i=1}^{B}.
 \]
 
-The batch remains fixed while candidate parameters \(\theta\) change, so within update \(k\) the subscript \(k\) is dropped from batch quantities (\(\widehat A_i\), \(\rho_i\), \(\widehat L^{\mathrm{sur}}\)) and kept on \(\theta_k\) and \(\pi_k\). The importance-sampling identity above corrects actions at a fixed state, not state visitation; the practical TRPO and PPO losses additionally average stored steps equally (the [state-weighting convention](#state-weighting-convention); [Appendix B.4](#appendix-b-4-sampling) gives the discounted estimator).
+The batch remains fixed while candidate parameters \(\theta\) change, so within update \(k\) the subscript \(k\) is dropped from batch quantities (\(\widehat A_i\), \(\rho_i\), \(\widehat L^{\mathrm{sur}}\)) and kept on \(\theta_k\) and \(\pi_k\). The importance-sampling identity above corrects actions at a fixed state, not state visitation; the practical TRPO and PPO losses also average stored steps equally (the [state-weighting convention](#state-weighting-convention); [Appendix B.4](#appendix-b-4-sampling) gives the discounted estimator).
 
 Here the target policy is the candidate \(\pi_\theta\) and the behavior policy is the collection policy \(\pi_k\). Assuming common support, their probability ratio is
 
@@ -2625,7 +2633,13 @@ A\sim\pi_\theta(\cdot\mid S)}}
 \bigl[\psi_\theta(S,A)\,\psi_\theta(S,A)^\top\bigr].
 \]
 
-Because \(\mathbb E_{A\sim\pi_\theta(\cdot\mid s)}[\psi_\theta(s,A)]=0\), \(F(\theta)\) is the covariance of the score and is positive semidefinite. Write \(F_s(\theta):=\mathbb E_{A\sim\pi_\theta(\cdot\mid s)}[\psi_\theta(s,A)\psi_\theta(s,A)^\top]\) for its single-state version, so that \(F(\theta)=\mathbb E_{S\sim\omega_\gamma^{\pi_\theta}}[F_s(\theta)]\). Practical implementations replace the occupancy by the states of the batch, following the [state-weighting convention](#state-weighting-convention).
+Because \(\mathbb E_{A\sim\pi_\theta(\cdot\mid s)}[\psi_\theta(s,A)]=0\), \(F(\theta)\) is the covariance of the score and is positive semidefinite. Write
+
+\[
+F_s(\theta):=\mathbb E_{A\sim\pi_\theta(\cdot\mid s)}\bigl[\psi_\theta(s,A)\,\psi_\theta(s,A)^\top\bigr]
+\]
+
+for its single-state version, so that \(F(\theta)=\mathbb E_{S\sim\omega_\gamma^{\pi_\theta}}[F_s(\theta)]\). Practical implementations replace the occupancy by the states of the batch, following the [state-weighting convention](#state-weighting-convention).
 
 The matrix measures policy change because it is the local form of KL.
 
@@ -2736,7 +2750,19 @@ Greedy policy iteration is the limit \(\eta_k\to0\) for a full-support \(\pi_k\)
 
 This is the policy-mirror-descent step of the [preceding paragraph](#pmd-tilt-step), with temperature \(\eta_k=(1-\gamma)/\alpha\), because \(A^{\pi_k}=Q^{\pi_k}-V^{\pi_k}(s)\) and the state-only term cancels in the normalization; [Section 8.1](#sec-8-2) develops the rule.
 
-*Proof.* The score of the softmax is \(\partial\log\pi(a\mid s)/\partial\theta(s',a')=\mathbf 1\{s'=s\}(\mathbf 1\{a'=a\}-\pi(a'\mid s))\), so \(F\) is block diagonal with blocks \(\omega_\gamma^{\pi_k}(s)\bigl(\operatorname{diag}\pi_k(\cdot\mid s)-\pi_k(\cdot\mid s)\pi_k(\cdot\mid s)^\top\bigr)\). By [Eq. (5.2)](#eq-5-2) and [Section 5.2](#sec-5-2), \(\partial J/\partial\theta(s,a)=\omega_\gamma^{\pi_k}(s)\pi_k(a\mid s)A^{\pi_k}(s,a)/(1-\gamma)\). For \(w_s:=A^{\pi_k}(s,\cdot)/(1-\gamma)\), \(\bigl(\operatorname{diag}\pi_k-\pi_k\pi_k^\top\bigr)A^{\pi_k}\) equals the vector with entries \(\pi_k(a\mid s)A^{\pi_k}(s,a)\) because \(\mathbb E_{A\sim\pi_k}[A^{\pi_k}(s,A)]=0\), so \(Fw=\nabla J\). Each block has the constant vectors as its null space, which changes no probability, so every solution differs from \(w_s\) by a function \(\xi(s)\) of the state alone. Adding \(\alpha w\) to the logits and normalizing gives the stated update. \(\square\)
+*Proof.* The score of the softmax is \(\partial\log\pi(a\mid s)/\partial\theta(s',a')=\mathbf 1\{s'=s\}(\mathbf 1\{a'=a\}-\pi(a'\mid s))\), so \(F\) is block diagonal with blocks
+
+\[
+\omega_\gamma^{\pi_k}(s)\bigl(\operatorname{diag}\pi_k(\cdot\mid s)-\pi_k(\cdot\mid s)\pi_k(\cdot\mid s)^\top\bigr).
+\]
+
+By [Eq. (5.2)](#eq-5-2) and [Section 5.2](#sec-5-2),
+
+\[
+\partial J/\partial\theta(s,a)=\omega_\gamma^{\pi_k}(s)\pi_k(a\mid s)A^{\pi_k}(s,a)/(1-\gamma).
+\]
+
+For \(w_s:=A^{\pi_k}(s,\cdot)/(1-\gamma)\), \(\bigl(\operatorname{diag}\pi_k-\pi_k\pi_k^\top\bigr)A^{\pi_k}\) equals the vector with entries \(\pi_k(a\mid s)A^{\pi_k}(s,a)\) because \(\mathbb E_{A\sim\pi_k}[A^{\pi_k}(s,A)]=0\), so \(Fw=\nabla J\). Each block has the constant vectors as its null space, which changes no probability, so every solution differs from \(w_s\) by a function \(\xi(s)\) of the state alone. Adding \(\alpha w\) to the logits and normalizing gives the stated update. \(\square\)
 
 **Computing the step.** [Algorithm 6.1](#alg-6-1) never forms \(F\), and uses conjugate gradients on Fisher–vector products instead.
 
@@ -2807,7 +2833,13 @@ J(\pi')\ge L_\pi(\pi')
 
 *Why it matters.* The right-hand side equals \(J(\pi)\) at \(\pi'=\pi\), so any candidate whose right-hand side is at least \(J(\pi)\) cannot decrease return: the surrogate's error is controlled by a divergence between policies. The coefficient is too conservative to set a practical step size.
 
-*Proof.* For finite state sets, in the matrix notation of [Section 2.3](#sec-2-3) (the general case replaces the matrices by kernels), write \(\omega:=\omega_\gamma^\pi\), \(\omega':=\omega_\gamma^{\pi'}\), \(D_{\mathrm{TV}}(s):=\tfrac12\sum_a|\pi'(a\mid s)-\pi(a\mid s)|\) and \(D_{\mathrm{TV}}^{\max}:=\max_sD_{\mathrm{TV}}(s)\). Because \(\mathbb E_{A\sim\pi}[A^\pi(s,A)]=0\), the expected advantage \(\bar A(s):=\mathbb E_{A\sim\pi'}[A^\pi(s,A)]=\sum_a(\pi'-\pi)(a\mid s)A^\pi(s,a)\) satisfies \(|\bar A(s)|\le2D_{\mathrm{TV}}^{\max}A_{\max}\). [Eq. (6.3)](#eq-6-3) and [Definition 6.5](#def-6-5) give \(J(\pi')-L_\pi(\pi')=\tfrac1{1-\gamma}\sum_s(\omega'(s)-\omega(s))\bar A(s)\). From \(\omega^\top=(1-\gamma)p_0^\top(I-\gamma P_\pi)^{-1}\) and \(X^{-1}-Y^{-1}=Y^{-1}(Y-X)X^{-1}\) with \(X:=I-\gamma P_{\pi'}\) and \(Y:=I-\gamma P_\pi\),
+*Proof.* For finite state sets, in the matrix notation of [Section 2.3](#sec-2-3) (the general case replaces the matrices by kernels), write \(\omega:=\omega_\gamma^\pi\), \(\omega':=\omega_\gamma^{\pi'}\), \(D_{\mathrm{TV}}(s):=\tfrac12\sum_a|\pi'(a\mid s)-\pi(a\mid s)|\) and \(D_{\mathrm{TV}}^{\max}:=\max_sD_{\mathrm{TV}}(s)\). Because \(\mathbb E_{A\sim\pi}[A^\pi(s,A)]=0\), the expected advantage \(\bar A(s):=\mathbb E_{A\sim\pi'}[A^\pi(s,A)]=\sum_a(\pi'-\pi)(a\mid s)A^\pi(s,a)\) satisfies \(|\bar A(s)|\le2D_{\mathrm{TV}}^{\max}A_{\max}\). [Eq. (6.3)](#eq-6-3) and [Definition 6.5](#def-6-5) give
+
+\[
+J(\pi')-L_\pi(\pi')=\frac1{1-\gamma}\sum_s\bigl(\omega'(s)-\omega(s)\bigr)\bar A(s).
+\]
+
+From \(\omega^\top=(1-\gamma)p_0^\top(I-\gamma P_\pi)^{-1}\) and \(X^{-1}-Y^{-1}=Y^{-1}(Y-X)X^{-1}\) with \(X:=I-\gamma P_{\pi'}\) and \(Y:=I-\gamma P_\pi\),
 
 \[
 \omega'^\top-\omega^\top=\gamma\,\omega^\top(P_{\pi'}-P_\pi)(I-\gamma P_{\pi'})^{-1},
@@ -2836,7 +2868,7 @@ D_{\mathrm{KL}}\!\left(
 \end{aligned}
 \]
 
-**Computing the step.** Let \(\widehat g_k:=\nabla_\theta\widehat L^{\mathrm{sur}}(\theta_k)\) be the surrogate gradient at the collection parameters. The constraint and its first derivative vanish at \(\theta_k\), and by [Proposition 6.8](#prop-6-8) its Hessian there is the batch-state Fisher matrix \(\widehat F_k^{\mathrm{KL}}\). A linear model of the objective and a quadratic model of the constraint therefore give the problem of [Proposition 6.9](#prop-6-9) with \(g=\widehat g_k\), \(F=\widehat F_k^{\mathrm{KL}}\), and radius \(\delta_{\mathrm{KL}}\), so TRPO takes the natural-gradient direction scaled to the budget, [Eq. (6.5)](#eq-6-5). Practical TRPO never forms the batch Fisher matrix: it computes the direction approximately by conjugate gradients with Fisher–vector products, on the damped system \((\widehat F_k^{\mathrm{KL}}+\kappa I)x=\widehat g_k\), whose damping keeps the generally singular matrix positive definite ([Appendix B.4](#appendix-b-4-solve)). It then shortens the step by a backtracking line search until the empirical surrogate improves and the empirical KL meets its budget ([Schulman et al., 2015](#ref-schulman-2015)). [Algorithm 6.2](#alg-6-2) gives the cycle.
+**Computing the step.** Let \(\widehat g_k:=\nabla_\theta\widehat L^{\mathrm{sur}}(\theta_k)\) be the surrogate gradient at the collection parameters. The constraint and its first derivative vanish at \(\theta_k\), and by [Proposition 6.8](#prop-6-8) its Hessian there is the batch-state Fisher matrix \(\widehat F_k^{\mathrm{KL}}\). A linear model of the objective and a quadratic model of the constraint therefore give the problem of [Proposition 6.9](#prop-6-9) with \(g=\widehat g_k\), \(F=\widehat F_k^{\mathrm{KL}},\) and radius \(\delta_{\mathrm{KL}}\), so TRPO takes the natural-gradient direction scaled to the budget, [Eq. (6.5)](#eq-6-5). Practical TRPO never forms the batch Fisher matrix: it computes the direction approximately by conjugate gradients with Fisher–vector products, on the damped system \((\widehat F_k^{\mathrm{KL}}+\kappa I)x=\widehat g_k\), whose damping keeps the generally singular matrix positive definite ([Appendix B.4](#appendix-b-4-solve)). It then shortens the step by a backtracking line search until the empirical surrogate improves and the empirical KL meets its budget ([Schulman et al., 2015](#ref-schulman-2015)). [Algorithm 6.2](#alg-6-2) gives the cycle.
 
 <a id="alg-6-2"></a>
 
@@ -3435,7 +3467,13 @@ Each critic \(j=1,2\) minimizes \(L_k^Q\) of [Eq. (7.2)](#eq-7-2) with \(y^{\mat
 
 As in TD3, the minimum limits overestimation; the negative log density adds next-state entropy, although for continuous actions \(\log\pi\) can be positive and then lowers the target. Unlike DDPG, whose target actor supplies the continuation action, SAC samples it from the current stochastic actor.
 
-Against the targets of [Eq. (3.5)](#eq-3-4), \(y^{\mathrm{SAC}}\) is a sampled Expected SARSA continuation under \(\pi_k\), using the minimum of two critics, plus the entropy bonus: its mean over \(a'\) is the expectation of the minimum critic under \(\pi_k(\cdot\mid s')\) plus \(\alpha_{\mathrm{ent}}\mathcal H(\pi_k(\cdot\mid s'))\). If the minimum were replaced by a single critic \(Q\) and \(\pi_k\) were the soft target of that \(Q\), [Proposition 7.4](#prop-7-4) would make this mean the soft value \(\alpha_{\mathrm{ent}}\log\int_{\mathcal A}e^{Q(s',a')/\alpha_{\mathrm{ent}}}da'\), which for finitely many actions, with a sum in place of the integral, lies within \(\alpha_{\mathrm{ent}}\log|\mathcal A|\) of \(\max_{a'}Q(s',a')\), so the Q-learning continuation is the zero-temperature limit.
+Against the targets of [Eq. (3.5)](#eq-3-4), \(y^{\mathrm{SAC}}\) is a sampled Expected SARSA continuation under \(\pi_k\), using the minimum of two critics, plus the entropy bonus: its mean over \(a'\) is the expectation of the minimum critic under \(\pi_k(\cdot\mid s')\) plus \(\alpha_{\mathrm{ent}}\mathcal H(\pi_k(\cdot\mid s'))\). If the minimum were replaced by a single critic \(Q\) and \(\pi_k\) were the soft target of that \(Q\), [Proposition 7.4](#prop-7-4) would make this mean the soft value
+
+\[
+\alpha_{\mathrm{ent}}\log\int_{\mathcal A}e^{Q(s',a')/\alpha_{\mathrm{ent}}}\,da',
+\]
+
+which for finitely many actions, with a sum in place of the integral, lies within \(\alpha_{\mathrm{ent}}\log|\mathcal A|\) of \(\max_{a'}Q(s',a')\), so the Q-learning continuation is the zero-temperature limit.
 
 **Actor update.** The actor is fitted against the two current critics by **reparameterization**. Draw parameter-independent base noise \(\varepsilon\sim p_\varepsilon\) and write the action as a differentiable transform \(A=f_\theta(\varepsilon;s)\), so that derivatives pass through the sampled action with the noise held fixed. For a squashed-Gaussian actor on \((-1,1)^{d_a}\), with network outputs \(\mu_\theta(s)\) and \(\log\sigma_\theta(s)\),
 
@@ -3719,7 +3757,13 @@ V^{\pi_k}(s)&\ \le\ \sum_{a'}\pi_k(a'\mid s)Q^*(s,a')\ \le\ V^*(s)-\pi_k(a\mid s
 \end{aligned}
 \]
 
-(iv) For a constant \(\eta_k=\eta\), the summed inequality of (iii) and monotonicity give \(V^{\pi^*}(\mu)-V^{\pi_{K-1}}(\mu)\le\bigl(\eta D_0+2R_{\max}/(1-\gamma)\bigr)/\bigl((1-\gamma)K\bigr)\), the \(O(1/k)\) rate, with \(D_0\le\log|\mathcal A|\) for a uniform \(\pi_0\). The linear rate under geometrically growing steps is cited, not proved here. \(\square\)
+(iv) For a constant \(\eta_k=\eta\), the summed inequality of (iii) and monotonicity give
+
+\[
+V^{\pi^*}(\mu)-V^{\pi_{K-1}}(\mu)\le\frac{\eta D_0+2R_{\max}/(1-\gamma)}{(1-\gamma)K},
+\]
+
+the \(O(1/k)\) rate, with \(D_0\le\log|\mathcal A|\) for a uniform \(\pi_0\). The linear rate under geometrically growing steps is cited, not proved here. \(\square\)
 
 </div>
 
@@ -3857,7 +3901,13 @@ For \(\mu=0\), the density of \(a\) has two interior modes if and only if \(\sig
 
 *Why it matters.* One parameter, \(\sigma^2\), sets both the depth of the dip and the position of the modes, so pronounced modes exist only near the action bounds and the family cannot place its modes freely on a target's peaks, Example B's included.
 
-*Proof.* Change variables with \(da/dx=2\operatorname{sech}^2x\) to get the density. Differentiating, \(\tfrac{d}{dx}\log p_\sigma=-x/\sigma^2+2\tanh x\) for \(\mu=0\); the map \(x\mapsto a\) is increasing, so stationary points correspond. For any mean, \(\tfrac{d^2}{dx^2}\log p_\sigma=-1/\sigma^2+2\operatorname{sech}^2x\le2-1/\sigma^2\), so \(\sigma^2\le\tfrac12\) makes the density log-concave in \(x\), hence unimodal. For \(\mu=0\), at \(x=0\) the second derivative is \(2-1/\sigma^2\), positive exactly when \(\sigma^2>\tfrac12\). On \(x>0\) the function \(2\tanh x-x/\sigma^2\) is concave, so it has at most one positive root, which exists exactly in that case. At \(a=1\), \(x=\operatorname{artanh}(1/2)=\tfrac12\ln3\), and \(x=2\sigma^2\tanh x\) gives \(\sigma^2=x\). The density ratio is \(\exp(-x/2)\cosh^2x=\tfrac43\cdot3^{-1/4}\), since \(\cosh^2x=1/(1-\tanh^2x)=\tfrac43\). \(\square\)
+*Proof.* Change variables with \(da/dx=2\operatorname{sech}^2x\) to get the density. Differentiating, \(\tfrac{d}{dx}\log p_\sigma=-x/\sigma^2+2\tanh x\) for \(\mu=0\); the map \(x\mapsto a\) is increasing, so stationary points correspond. For any mean,
+
+\[
+\frac{d^2}{dx^2}\log p_\sigma=-1/\sigma^2+2\operatorname{sech}^2x\le2-1/\sigma^2,
+\]
+
+so \(\sigma^2\le\tfrac12\) makes the density log-concave in \(x\), hence unimodal. For \(\mu=0\), at \(x=0\) the second derivative is \(2-1/\sigma^2\), positive exactly when \(\sigma^2>\tfrac12\). On \(x>0\) the function \(2\tanh x-x/\sigma^2\) is concave, so it has at most one positive root, which exists exactly in that case. At \(a=1\), \(x=\operatorname{artanh}(1/2)=\tfrac12\ln3\), and \(x=2\sigma^2\tanh x\) gives \(\sigma^2=x\). The density ratio is \(\exp(-x/2)\cosh^2x=\tfrac43\cdot3^{-1/4}\), since \(\cosh^2x=1/(1-\tanh^2x)=\tfrac43\). \(\square\)
 
 </div>
 
@@ -3884,7 +3934,7 @@ If the total is nonnegative at every state, \(\pi'\) satisfies the premise \(\ma
 
 An estimated critic can also make the apparent improvement larger than the true one. Evaluation error and fitting error can therefore both consume the intended gain. [Appendix B.6](#appendix-b-6) gives a sufficient improvement condition in terms of bounds on these errors.
 
-For the ordinary finite discounted MDP objective, a deterministic stationary optimum exists ([Section 2.4](#sec-2-4)), so control does not require an actor with several peaks. Retaining several choices can still serve exploration, entropy regularization, or the fitting of an improved distribution that deliberately assigns probability to several useful regions. A sufficiently expressive actor makes such a fit possible, but training may not find it. The rest of this section turns to the broader choice of policy family and its computational interface.
+For the ordinary finite discounted MDP objective, a deterministic stationary optimum exists ([Section 2.4](#sec-2-4)), so control does not require an actor with several peaks. Retaining several choices can still serve exploration, entropy regularization, or the fitting of an improved distribution that deliberately assigns probability to several useful regions. A sufficiently expressive actor makes such a fit possible, but training may not find it.
 
 <a id="sec-8-6"></a>
 
@@ -3992,7 +4042,7 @@ The multiplier \(\eta\), commonly called the temperature, is the Lagrange multip
 
 <a id="mpo-sampled-weights"></a>
 
-In sampled form, draw \(C\) candidate actions \(a_{ij}\sim\pi_k(\cdot\mid s_i)\) at each sampled state \(s_i\) and score them with the fitted critic \(Q_\phi\). Because the candidates are drawn from \(\pi_k\), the sampling supplies the factor \(\pi_k\) of [Eq. (8.6)](#eq-8-4), and only the exponential remains as a weight. For a chosen temperature, the sampled target assigns each candidate the self-normalized weight
+In sampled form, draw \(C\) candidate actions \(a_{ij}\sim\pi_k(\cdot\mid s_i)\) at each sampled state \(s_i\) and score them with the fitted critic \(Q_\phi.\) Because the candidates are drawn from \(\pi_k\), the sampling supplies the factor \(\pi_k\) of [Eq. (8.6)](#eq-8-4), and only the exponential remains as a weight. For a chosen temperature, the sampled target assigns each candidate the self-normalized weight
 
 \[
 \bar w_{ij}
@@ -4162,7 +4212,7 @@ A two-component mixture can instead place one component at each of \(\pm1\) and 
 \tag{8.8}
 \]
 
-Here \(\mu\) is the behavior policy and \(Z_{\mu,\widehat A}(s)\) is the sum or integral of the numerator over actions, assumed finite and positive. If the data come from the current policy, \(\mu=\pi_k\), and \(\widehat A\) estimates \(A^{\pi_k}\), this target is the PMD step of [Eq. (8.2)](#eq-8-1) with \(\eta_k=\eta\), because the state-only term \(V^{\pi_k}\) cancels in the normalization. For a fixed dataset, \(\mu\) is a fixed reference and the target is the tilt of [Proposition 8.4](#prop-8-6) with \(\eta_k=0\) and \(\beta=\eta\). By [Proposition 8.10](#prop-8-9), fitting an actor to the target of [Eq. (8.8)](#eq-new-awr-target) by target-to-actor KL is weighted maximum likelihood on the recorded actions, with weight \(e^{\widehat A(s,a)/\eta}/Z_{\mu,\widehat A}(s)\). This fit is the projection line of [Eq. (8.1)](#eq-8-9), averaged over the recorded states.
+Here \(\mu\) is the behavior policy and \(Z_{\mu,\widehat A}(s)\) is the sum or integral of the numerator over actions, assumed finite and positive. If the data come from the current policy, \(\mu=\pi_k\), and \(\widehat A\) estimates \(A^{\pi_k}\), this target is the PMD step of [Eq. (8.2)](#eq-8-1) with \(\eta_k=\eta,\) because the state-only term \(V^{\pi_k}\) cancels in the normalization. For a fixed dataset, \(\mu\) is a fixed reference and the target is the tilt of [Proposition 8.4](#prop-8-6) with \(\eta_k=0\) and \(\beta=\eta\). By [Proposition 8.10](#prop-8-9), fitting an actor to the target of [Eq. (8.8)](#eq-new-awr-target) by target-to-actor KL is weighted maximum likelihood on the recorded actions, with weight \(e^{\widehat A(s,a)/\eta}/Z_{\mu,\widehat A}(s)\). This fit is the projection line of [Eq. (8.1)](#eq-8-9), averaged over the recorded states.
 
 <a id="awr-practical-update"></a>
 
@@ -4336,7 +4386,7 @@ The lineage is drawn as eight small figures, one per family: value-based control
 <div class="figure compact roomy">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     DP["Dynamic programming (1957)"] --> TDL["TD learning (1988)"]
     TDL --> QL["Q-learning (1989)"]
@@ -4361,7 +4411,7 @@ flowchart TB
 <div class="figure compact">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     RF["REINFORCE (1992)"] --> PGT["PG theorem (2000)"]
     AC["Actor–critic (1983)"] --> PGT
@@ -4384,7 +4434,7 @@ flowchart TB
 <div class="figure compact">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     DPG["DPG theorem (2014)"] --> DDPG["DDPG (2016)"]
     DQN["DQN (2013–15)"] -->|"continuous actions"| DDPG
@@ -4403,7 +4453,7 @@ flowchart TB
 <div class="figure compact">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart LR
     FQI["Fitted Q-iteration (2005)"] --> BCQ["BCQ (2019)<br/>support constraint"]
     FQI --> BEAR["BEAR (2019)<br/>support constraint"]
@@ -4428,7 +4478,7 @@ flowchart LR
 <div class="figure compact">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     DYNA["Dyna (1991)"] --> MBPO["MBPO (2019)"]
     PILCO["PILCO (2011)"] --> PETS["PETS (2018)"] --> MBPO
@@ -4445,7 +4495,7 @@ flowchart TB
 <div class="figure tall">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart LR
     RLHF["RLHF (2017–22)"] --> DPO["DPO (2023)"]
     DPO --> DPOV["IPO, KTO, SimPO (2024)"]
@@ -4465,7 +4515,7 @@ flowchart LR
     TB -.->|"TB loss"| FLRL
 ```
 
-**Figure 9.6 (Lineage of sequence-policy methods).** The PPO and policy-mirror-descent nodes repeat those of [Figure 9.2](#fig-10-1a), Soft Q-learning that of [Figure 9.3](#fig-10-1b), and trajectory balance that of [Figure 9.8](#fig-10-2d). DPO's descendants change its loss or its data ([Section E4.3](#ext-sequences-4)); GRPO's change its normalization, ratio, or clipping ([Section E5.2](#sec-erlvr-1)), or, as FlowRL does, replace reward maximization by a trajectory-balance fit ([Section E8.5](#extension-gflownets-5)), a loss that TBA applies to asynchronous replay ([Section E5.3](#sec-erlvr-2)); the value-based methods ([Section E4.3](#ext-sequences-4)) learn a soft Q-function instead of using a policy gradient.
+**Figure 9.6 (Lineage of sequence-policy methods).** The PPO and policy-mirror-descent nodes repeat those of [Figure 9.2](#fig-10-1a), Soft Q-learning that of [Figure 9.3](#fig-10-1b), and trajectory balance that of [Figure 9.8](#fig-10-2d). DPO's descendants change its loss or its data ([Section E4.3](#ext-sequences-4)); GRPO's change its normalization, ratio, or clipping ([Section E5.2](#sec-erlvr-1)), or, as FlowRL does, replace reward maximization by a trajectory-balance fit ([Section E8.5](#extension-gflownets-5)), a loss that TBA applies to asynchronous replay ([Section E5.3](#sec-erlvr-2)). The value-based methods ([Section E4.3](#ext-sequences-4)) learn a soft Q-function instead of using a policy gradient.
 
 </div>
 
@@ -4474,7 +4524,7 @@ flowchart LR
 <div class="figure">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart LR
     CHUNK["ACT, Diffusion Policy (2023)"] --> QC["Q-chunking (2025)"]
     CHUNK --> PGR["DPPO, ReinFlow, πRL, FPO (2025–26)"]
@@ -4499,7 +4549,7 @@ flowchart LR
 <div class="figure">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 14, "rankSpacing": 18, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart LR
     GFN["GFlowNets (2021)"] --> TBL["Trajectory balance (2022)"]
     GFN --> SRL["GFlowNets as soft RL (2024)"]
@@ -4592,7 +4642,7 @@ Combinations of column entries that no row occupies are candidate designs. Befor
 
 ## Optional extensions
 
-The eight extensions below apply the core ideas to settings that the main line leaves out. No core chapter depends on them, although [Section 8.5](#sec-8-5) and [Chapter 9](#sec-10) tabulate their methods alongside the core ones. Each can be read once the chapters it builds on are familiar, and the extensions are independent of one another, except where a bullet below names another extension or section as a prerequisite (E5 and E8 build on E4, and E3 and E8 use Section E2.3), and for optional cross-references in their text.
+The eight extensions below apply the core ideas to settings that the main line leaves out. No core chapter depends on them, although [Section 8.5](#sec-8-5) and [Chapter 9](#sec-10) tabulate their methods alongside the core ones. Each can be read once the chapters it builds on are familiar. The extensions are independent of one another, except where a bullet below names another extension or section as a prerequisite (E5 and E8 build on E4, and E3 and E8 use Section E2.3), and apart from optional cross-references in their text.
 
 - [Extension E1](#extension-distributional): distributional value representations, a critic that learns the whole return distribution (C51, QR-DQN). Builds on Chapters [2](#sec-2) and [4](#sec-4).
 - [Extension E2](#ext-offline): offline RL and exploration, learning from a fixed dataset and gathering data worth learning from. Builds on Chapters [3](#sec-3), [4](#sec-4), [6](#sec-6), [7](#sec-7) and [8](#sec-8).
@@ -4646,7 +4696,14 @@ A'\sim\pi_Z(\cdot\mid S').
 
 **Design choice.** C51 recasts the scalar regression target as classification over fixed return bins ([Bellemare et al., 2017](#ref-bellemare-2017)). QR-DQN instead predicts the return at a fixed set of quantile levels ([Dabney et al., 2018a](#ref-dabney-2018)). A finite network cannot represent the Bellman target exactly, so each loss fits a projection of it. [Theory E1.2](#theory-e1-2) states which operators contract and which projection each loss realizes.
 
-**Distances between return distributions.** For distributions with CDFs \(F\) and \(G\), the \(p\)-Wasserstein distance compares quantile functions, \(W_p(F,G):=\bigl(\int_0^1|F^{-1}(u)-G^{-1}(u)|^p\,du\bigr)^{1/p}\), and the Cramér distance compares CDFs, \(\ell_2(F,G):=\bigl(\int_{\mathbb R}(F(x)-G(x))^2\,dx\bigr)^{1/2}\). Only \(W_1\) and the Cramér distance matter for the two losses below. The contraction statements of [Theory E1.2](#theory-e1-2) use the supremum \(\bar d_p:=\sup_{s,a}W_p\) over state–action pairs (with \(W_\infty\) the supremum over \(u\)), and the Cramér projection, which maps a distribution to the closest one in \(\ell_2\) supported on C51's atoms.
+**Distances between return distributions.** For distributions with CDFs \(F\) and \(G\), the \(p\)-Wasserstein distance compares quantile functions and the Cramér distance compares CDFs:
+
+\[
+W_p(F,G):=\left(\int_0^1|F^{-1}(u)-G^{-1}(u)|^p\,du\right)^{1/p},\qquad
+\ell_2(F,G):=\left(\int_{\mathbb R}\bigl(F(x)-G(x)\bigr)^2\,dx\right)^{1/2}.
+\]
+
+Only \(W_1\) and the Cramér distance matter for the two losses below. The contraction statements of [Theory E1.2](#theory-e1-2) use the supremum \(\bar d_p:=\sup_{s,a}W_p\) over state–action pairs (with \(W_\infty\) the supremum over \(u\)), and the Cramér projection, which maps a distribution to the closest one in \(\ell_2\) supported on C51's atoms.
 
 The formulas below are for one replay item \((s,a,r,s',d)\), with the transition and update indices dropped; \(a^*\in\arg\max_{a'}\mathbb E[Z_{\bar\phi}(s',a')]\) is the greedy action of the target network.
 
@@ -4723,7 +4780,19 @@ The distributions themselves need not converge when several actions are optimal,
 
 *Why it matters.* Items 2 and 3 have the shape of [Theory 4.2](#theory-4-2). The projected operator contracts in a metric in which \(\mathcal T^\pi\) itself contracts (\(\bar d_\infty\), and the Cramér metric, where \(\Pi_C\) is an orthogonal projection and hence a non-expansion, [Rowland et al., 2018](#ref-rowland-2018)), and the limit is a fixed point of the projected operator, not of \(\mathcal T^\pi\). The metric need not be the one the projection minimizes: \(\Pi_{W_1}\) minimizes \(W_1\), yet \(\Pi_{W_1}\mathcal T^\pi\) contracts only in \(\bar d_\infty\) and is in general not even a non-expansion in \(\bar d_p\) for \(p<\infty\) ([Dabney et al., 2018a](#ref-dabney-2018)); convergence in every \(\bar d_p\) follows from \(\bar d_p\le\bar d_\infty\). A projection with no such compatible metric need not give a contraction at all ([Remark 2.11](#rem-2-8)). With function approximation none of these guarantees transfers to the deep algorithms.
 
-*Proof.* Item 1. On the real line, \(W_p^p(F,G)\) is also the smallest value of \(\mathbb E|X-Y|^p\) over couplings of \(X\sim F\) and \(Y\sim G\), and the quantile coupling attains it. Fix \((s,a)\). Given \((R,S',A')=(r,s',a')\), take an optimal coupling \((X_1,X_2)\) of \(Z_1(s',a')\) and \(Z_2(s',a')\) (both zero after termination); then \((r+\gamma X_1,r+\gamma X_2)\) couples the two images, and mixing over \((R,S',A')\) gives a coupling of \((\mathcal T^\pi Z_1)(s,a)\) and \((\mathcal T^\pi Z_2)(s,a)\). Hence \(W_p^p\bigl((\mathcal T^\pi Z_1)(s,a),(\mathcal T^\pi Z_2)(s,a)\bigr)\le\gamma^p\,\mathbb E\bigl[W_p^p(Z_1(S',A'),Z_2(S',A'))\bigr]\le\gamma^p\,\bar d_p(Z_1,Z_2)^p\) for \(p<\infty\). For \(p=\infty\), \(W_\infty\) is likewise the smallest essential supremum of \(|X-Y|\) over couplings, attained by the quantile coupling, and the same construction gives \(W_\infty\bigl((\mathcal T^\pi Z_1)(s,a),(\mathcal T^\pi Z_2)(s,a)\bigr)\le\gamma\max_{s',a'}W_\infty\bigl(Z_1(s',a'),Z_2(s',a')\bigr)\le\gamma\,\bar d_\infty(Z_1,Z_2)\), the maximum over the pairs reachable from \((s,a)\). Taking the supremum over \((s,a)\) gives the contraction. The other statements are not reproduced; see the cited papers.
+*Proof.* Item 1. On the real line, \(W_p^p(F,G)\) is also the smallest value of \(\mathbb E|X-Y|^p\) over couplings of \(X\sim F\) and \(Y\sim G\), and the quantile coupling attains it. Fix \((s,a)\). Given \((R,S',A')=(r,s',a')\), take an optimal coupling \((X_1,X_2)\) of \(Z_1(s',a')\) and \(Z_2(s',a')\) (both zero after termination); then \((r+\gamma X_1,r+\gamma X_2)\) couples the two images, and mixing over \((R,S',A')\) gives a coupling of \((\mathcal T^\pi Z_1)(s,a)\) and \((\mathcal T^\pi Z_2)(s,a)\). Hence
+
+\[
+W_p^p\bigl((\mathcal T^\pi Z_1)(s,a),(\mathcal T^\pi Z_2)(s,a)\bigr)\le\gamma^p\,\mathbb E\bigl[W_p^p(Z_1(S',A'),Z_2(S',A'))\bigr]\le\gamma^p\,\bar d_p(Z_1,Z_2)^p
+\]
+
+for \(p<\infty\). For \(p=\infty\), \(W_\infty\) is likewise the smallest essential supremum of \(|X-Y|\) over couplings, attained by the quantile coupling, and the same construction gives
+
+\[
+W_\infty\bigl((\mathcal T^\pi Z_1)(s,a),(\mathcal T^\pi Z_2)(s,a)\bigr)\le\gamma\max_{s',a'}W_\infty\bigl(Z_1(s',a'),Z_2(s',a')\bigr)\le\gamma\,\bar d_\infty(Z_1,Z_2),
+\]
+
+the maximum over the pairs reachable from \((s,a)\). Taking the supremum over \((s,a)\) gives the contraction. The other statements are not reproduced; see the cited papers.
 
 </div>
 
@@ -4784,7 +4853,7 @@ Evaluating or improving a reward-maximizing policy from a fixed dataset, with no
 
 In machine-learning terms, offline RL is learning under a distribution shift that the learner itself causes: an improved policy seeks out states and actions that are rare or absent in the training distribution, exactly where the critic must extrapolate and overestimates go uncorrected.
 
-Offline improvement therefore needs assumptions or mechanisms that justify generalization, restrict departure from supported behavior, or account for uncertainty conservatively. Taking the minimum of two critics, TD3's remedy for online exploitation ([Section 7.2](#sec-7-2)), does not fix this: both are fitted to the same data and extrapolate under similar inductive biases, so they can agree on the same unsupported error instead of behaving like independent noise, and the minimum leaves such a shared error in place ([Theory 7.2](#theory-7-2)(a)). Larger ensembles whose disagreement is used as a penalty (SAC-N and EDAC) help to the extent that their members disagree where data are missing. The strategies below differ mainly in how they keep improvement within what the data support:
+Offline improvement therefore needs assumptions or mechanisms that justify generalization, restrict departure from supported behavior, or account for uncertainty conservatively. Taking the minimum of two critics, TD3's remedy for online exploitation ([Section 7.2](#sec-7-2)), does not fix this. Both are fitted to the same data and extrapolate under similar inductive biases, so they can agree on the same unsupported error instead of behaving like independent noise. The minimum leaves such a shared error in place ([Theory 7.2](#theory-7-2)(a)). Larger ensembles whose disagreement is used as a penalty (SAC-N and EDAC) help to the extent that their members disagree where data are missing. The strategies below differ mainly in how they keep improvement within what the data support:
 
 <div class="keep">
 
@@ -4933,7 +5002,7 @@ Backups improve only the estimates that receive data, and positive action probab
 
 *Why it matters.* The \(2^n\) calculation describes fixed independent uniform behavior, not a lower bound for every learning strategy: optimism about untried actions is a form of directed exploration that removes the exponential wait.
 
-*Proof.* (i) Success needs \(n\) independent correct choices, so the number of episodes until the first success is geometric with mean \(2^n\). (ii) The first time a wrong action is tried its value becomes zero (reward zero, termination, step size one), and it is never chosen again, because the correct action at the same state keeps a positive value: an untried correct action has value one, and once tried it is set to \(r+\gamma\max Q\) at the next state, which is positive by backward induction from the last state. So each wrong action is tried at most once, at most \(n\) episodes fail, and the \((n+1)\)-th episode at the latest succeeds. \(\square\)
+*Proof.* (i) Success needs \(n\) independent correct choices, so the number of episodes until the first success is geometric with mean \(2^n\). (ii) The first time a wrong action is tried, its value becomes zero (reward zero, termination, step size one). It is never chosen again, because the correct action at the same state keeps a positive value: an untried correct action has value one, and once tried it is set to \(r+\gamma\max Q\) at the next state, which is positive by backward induction from the last state. So each wrong action is tried at most once, at most \(n\) episodes fail, and the \((n+1)\)-th episode at the latest succeeds. \(\square\)
 
 </div>
 
@@ -4956,7 +5025,7 @@ Common deep-RL strategies map onto the three aspects above, and several combine 
 
 Two details behind the table. The RND bonus is the error of a network trained to predict a fixed random network's output on the current state. A bonus based on next-state prediction error, such as forward-model error, is drawn to unlearnable randomness, because its error never shrinks there (the "noisy TV" problem). RND's target is a deterministic function of the state, which removes that source of error, but observations that are genuinely new each time still attract it. An intrinsic bonus is not of the potential form of [Remark 2.10](#rem-2-7a), so, unlike potential-based shaping, it can change the optimal policy, and is meant to: it pays for reaching rarely visited states, and the objective returns to the task reward only as the bonus decays with visits.
 
-**Optimism online, pessimism offline.** The ensemble spread that serves as the uncertainty \(\widehat\sigma\) of the UCB row is the quantity that offline methods charge as a penalty ([Section E2.1](#sec-9-2)). For two critics at one input, the maximum is their mean plus half their disagreement and the minimum their mean minus half, the identity of [Theory 3.6](#maximization-bias) and [Theory 7.2](#theory-7-2). Online, an optimistic action can be tried and its value corrected by the data; offline, nothing can be tried, so the same uncertainty enters as a cost. Both uses rely on the spread being large where data are missing.
+**Optimism online, pessimism offline.** The ensemble spread used as the uncertainty \(\widehat\sigma\) of the UCB row is the quantity that offline methods charge as a penalty ([Section E2.1](#sec-9-2)). For two critics at one input, the maximum is their mean plus half their disagreement and the minimum their mean minus half, the identity of [Theory 3.6](#maximization-bias) and [Theory 7.2](#theory-7-2). Online, an optimistic action can be tried and its value corrected by the data; offline, nothing can be tried, so the same uncertainty enters as a cost. Both uses rely on the spread being large where data are missing.
 
 **Key takeaways**
 
@@ -5150,7 +5219,7 @@ where \(\lambda_N\) weights the KL term. The solution is, with \(c>\max_a\bar Q(
 y(a)=\frac{\lambda_N\,P_\theta(a\mid s)}{c-\bar Q(s,a)},
 \]
 
-the rational reweighting of [Eq. (8.3)](#eq-8-2), and \(\lambda_N\) shrinks as simulations accumulate ([Grill et al., 2020](#ref-grill-2020)). In the notation of [Eq. (8.1)](#eq-8-9), the target uses the search value \(\bar Q\) as utility and the network prior \(P_\theta\) as the anchor of a proximal term with the KL in the reversed direction; the second line of [Eq. (8.1)](#eq-8-9) is the cross-entropy fit of [Eq. (E3.2)](#eq-new-az-loss), and [Section 8.5](#sec-8-5) lists AlphaZero among the methods that reverse the KL direction.
+the rational reweighting of [Eq. (8.3)](#eq-8-2), and \(\lambda_N\) shrinks as simulations accumulate ([Grill et al., 2020](#ref-grill-2020)). In the notation of [Eq. (8.1)](#eq-8-9), the target uses the search value \(\bar Q\) as utility and the network prior \(P_\theta\) as the anchor of a proximal term with the KL in the reversed direction. The second line of [Eq. (8.1)](#eq-8-9) is the cross-entropy fit of [Eq. (E3.2)](#eq-new-az-loss), and [Section 8.5](#sec-8-5) lists AlphaZero among the methods that reverse the KL direction.
 
 <a id="alg-e2-1"></a>
 
@@ -5259,7 +5328,7 @@ Imagined states \(\hat s_t:=(h_t,\hat z_t)\) receive the recursive \(\lambda\)-r
 <div class="figure tall">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 20, "padding": 6, "wrappingWidth": 400}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 20, "padding": 6, "wrappingWidth": 400}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     ENV["Environment"]
     REP["Replay buffer<br/>observations, actions, rewards"]
@@ -5399,7 +5468,7 @@ A reward model \(r_\varphi\) is fitted by its negative log likelihood:
 <div class="figure tall">
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "Latin Modern Roman, serif"}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 6}, "themeVariables": {"fontSize": "13px", "fontFamily": "New Computer Modern, serif"}}}%%
 flowchart TB
     DEMO["Demonstrations"] -->|"supervised fine-tuning"| SFT["Stage 0: SFT model<br/>(starting policy and reference)"]
     SFT -->|"sample response pairs"| CMP["Stage 1: human comparisons<br/>(preferred, rejected)"]
@@ -5409,7 +5478,7 @@ flowchart TB
     RL -.->|"new samples to label"| CMP
 ```
 
-**Figure E4.1 (RLHF pipeline).** Stage 0 gives the starting policy, which also serves as the frozen reference for the KL penalty. Stage 1 fits the reward model from human comparisons. Stage 2 optimizes the policy against that reward model; the dotted arrow marks the optional refresh of comparisons on the current policy's samples.
+**Figure E4.1 (RLHF pipeline).** Stage 0 gives the starting policy, which is also the frozen reference for the KL penalty. Stage 1 fits the reward model from human comparisons. Stage 2 optimizes the policy against that reward model; the dotted arrow marks the optional refresh of comparisons on the current policy's samples.
 
 </div>
 
@@ -5714,11 +5783,20 @@ The loss then fixes \(\beta\log(\pi/\pi_k)\) up to a prompt-dependent offset, an
 
 </div>
 
-In the KTO row, \(w_y\) is a weight \(w_{\mathrm D}\) or \(w_{\mathrm U}\) for desirable or undesirable outputs (called \(\lambda_{\mathrm D},\lambda_{\mathrm U}\) in the paper), and with \(\widehat D_{\mathrm{KL}}\) a batch estimate of \(D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\mathrm{ref}})\) (written \(z_0\) in the paper) the value is \(v=w_{\mathrm D}\,\sigma\bigl(\beta(\log\tfrac{\pi_\theta(z\mid x)}{\pi_{\mathrm{ref}}(z\mid x)}-\widehat D_{\mathrm{KL}})\bigr)\) for a desirable output and \(w_{\mathrm U}\,\sigma\bigl(\beta(\widehat D_{\mathrm{KL}}-\log\tfrac{\pi_\theta(z\mid x)}{\pi_{\mathrm{ref}}(z\mid x)})\bigr)\) for an undesirable one. In the SimPO row, \(\bar\ell_\theta(z):=\tfrac{1}{\lvert z\rvert}\log\pi_\theta(z\mid x)\) is the length-normalized log likelihood, and the margin \(\gamma_{\mathrm m}\) is written \(\gamma\) in the paper.
+In the KTO row, \(w_y\) is a weight \(w_{\mathrm D}\) or \(w_{\mathrm U}\) for desirable or undesirable outputs (called \(\lambda_{\mathrm D},\lambda_{\mathrm U}\) in the paper), and with \(\widehat D_{\mathrm{KL}}\) a batch estimate of \(D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\mathrm{ref}})\) (written \(z_0\) in the paper) the value is
+
+\[
+v=\begin{cases}
+w_{\mathrm D}\,\sigma\biggl(\beta\Bigl(\log\dfrac{\pi_\theta(z\mid x)}{\pi_{\mathrm{ref}}(z\mid x)}-\widehat D_{\mathrm{KL}}\Bigr)\biggr),&z\text{ desirable},\\[1ex]
+w_{\mathrm U}\,\sigma\biggl(\beta\Bigl(\widehat D_{\mathrm{KL}}-\log\dfrac{\pi_\theta(z\mid x)}{\pi_{\mathrm{ref}}(z\mid x)}\Bigr)\biggr),&z\text{ undesirable}.
+\end{cases}
+\]
+
+In the SimPO row, \(\bar\ell_\theta(z):=\tfrac{1}{\lvert z\rvert}\log\pi_\theta(z\mid x)\) is the length-normalized log likelihood, and the margin \(\gamma_{\mathrm m}\) is written \(\gamma\) in the paper.
 
 **Value-based routes.** The KL-regularized optimum of [Proposition E4.4](#prop-e3-4) is a tilt of \(\pi_{\mathrm{ref}}\), and at the token level the tilt is by soft action values ([Section 7.3](#sec-7-3), [Section 8.1](#sec-8-2)), so a learned soft Q-function can replace the policy gradient or the preference loss. Four methods take this route:
 
-- OREO ([Wang et al., 2025](#ref-wang-2025-oreo)) is offline: it learns a policy and a token-level value jointly by optimizing the soft Bellman equation, motivated by its authors' argument that DPO's sequence log ratio is a plain sum over tokens, so every token of an output gets equal credit, and uses the value to guide tree search.
+- OREO ([Wang et al., 2025](#ref-wang-2025-oreo)) is offline: it learns a policy and a token-level value jointly by optimizing the soft Bellman equation, and uses the value to guide tree search. Its authors motivate the method by arguing that DPO's sequence log ratio is a plain sum over tokens, so every token of an output gets equal credit.
 - TBRM ([Yuan et al., 2025](#ref-yuan-2025)) minimizes one trajectory-level Bellman residual with the model's logits as Q-values; its authors state that it is off-policy, needs no critic, importance ratios or clipping, and converges to a near-optimal KL-regularized policy.
 - KLQ ([Brown et al., 2025](#ref-brown-2025)) is an action-value method for online RLHF that its authors relate to a version of PPO.
 - Q# ([Zhou et al., 2025](#ref-zhou-2025)) learns the optimal KL-regularized Q-function by distributional RL ([Extension E1](#extension-distributional)) on aggregated online data and uses it to guide the reference policy, with guarantees for deterministic MDPs.
@@ -5917,7 +5995,7 @@ With \(n_{\mathrm{grad}}=1\), \(\rho_t\equiv1\) at \(\theta_k\) and clipping is 
 
 <a id="extension-sequences-1-5"></a>
 
-**Length and difficulty biases.** The per-output length normalization \(1/T_{i,g}\) and the group standard deviation \(s_{u,i}\) are design choices with side effects (Dr. GRPO; [Liu et al., 2025b](#ref-liu-2025-drgrpo)). The score-function gradient of expected output utility gives every token of an output the same weight \(\widehat u^{\mathrm{rel}}\); the division by length changes each token's weight to \(\widehat u^{\mathrm{rel}}/T_{i,g}\), which depends on the output's length, and produces a length bias, and the division by the standard deviation reweights prompts, producing a difficulty bias (and, for graded scores, also distorts the direction within a prompt).
+**Length and difficulty biases.** The per-output length normalization \(1/T_{i,g}\) and the group standard deviation \(s_{u,i}\) are design choices with side effects (Dr. GRPO; [Liu et al., 2025b](#ref-liu-2025-drgrpo)). The score-function gradient of expected output utility gives every token of an output the same weight \(\widehat u^{\mathrm{rel}}\); the division by length changes each token's weight to \(\widehat u^{\mathrm{rel}}/T_{i,g}\), which depends on the output's length and produces a length bias. The division by the standard deviation reweights prompts and produces a difficulty bias; for graded scores, it also distorts the direction within a prompt.
 
 <a id="theory-e3-9"></a>
 
@@ -5957,7 +6035,13 @@ Groups with \(\hat p_i\in\{0,1\}\) give no reward-driven signal yet still cost g
 
 **Anchoring at the current iterate.** Where DAPO drops the reference penalty, Kimi k1.5 keeps a KL term but anchors it at the current iterate instead of the reference ([Kimi Team, 2025](#ref-kimi-2025)). At iteration \(k\) it maximizes the expected outcome reward minus \(\tau D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\theta_k})\), which the authors call a variant of online policy mirror descent ([Section 8.1](#sec-8-2)). The maximizer is the tilt \(\pi_{\theta_k}e^{r/\tau}/Z\), the case \(U_k=r\), \(\eta_k=\tau\), \(\beta=0\) of [Eq. (8.1)](#eq-8-9) with the complete output as the action. It is the same target that iterative DPO reaches when each round resets the reference to the current policy ([Section E4.3](#ext-sequences-4)); there the tilt is fitted from preference pairs, here from rewards. Over iterations the anchors compound: by the iterated form of [Section 8.1](#sec-8-2), \(k\) exact steps give \(\pi_k\propto\pi_0e^{kr/\tau}\), a tilt of the initial model whose temperature \(\tau/k\) keeps falling.
 
-Since the one-step maximizer \(\pi^*:=\pi_{\theta_k}e^{r/\tau}/Z\) satisfies \(r=\tau\log(\pi^*/\pi_{\theta_k})+\tau\log Z\) ([Proposition E4.6](#prop-e3-11) with \(\pi_{\theta_k}\) as reference), the policy is fitted by minimizing the squared residual \(\bigl(r(x,z)-\tau\log Z(x)-\tau\log\tfrac{\pi_\theta(z\mid x)}{\pi_{\theta_k}(z\mid x)}\bigr)^2\) on sampled outputs, with \(\tau\log Z\) estimated from the sampled rewards. On the token tree with \(R=\pi_{\theta_k}e^{r/\tau}\), this squared residual is \(\tau^2\) times the trajectory-balance loss of the optional [Section E8.3](#extension-gflownets-3) at \(\zeta_Z=\log Z\), with \(\log Z\) estimated rather than learned; [Section E8.5](#extension-gflownets-5) gives the same correspondence for the fixed-reference RLHF target. The reported gradient uses the mean of the sampled rewards as the baseline, with no value network. [Yao et al., 2026](#ref-yao-2026-grpo) reinterpret this online policy mirror descent and related methods as regularized REINFORCE losses, and argue that group-relative REINFORCE, whose baseline is the within-group mean reward, has a natural off-policy interpretation.
+Since the one-step maximizer \(\pi^*:=\pi_{\theta_k}e^{r/\tau}/Z\) satisfies \(r=\tau\log(\pi^*/\pi_{\theta_k})+\tau\log Z\) ([Proposition E4.6](#prop-e3-11) with \(\pi_{\theta_k}\) as reference), the policy is fitted by minimizing the squared residual
+
+\[
+\left(r(x,z)-\tau\log Z(x)-\tau\log\frac{\pi_\theta(z\mid x)}{\pi_{\theta_k}(z\mid x)}\right)^2
+\]
+
+on sampled outputs, with \(\tau\log Z\) estimated from the sampled rewards. On the token tree with \(R=\pi_{\theta_k}e^{r/\tau}\), this squared residual is \(\tau^2\) times the trajectory-balance loss of the optional [Section E8.3](#extension-gflownets-3) at \(\zeta_Z=\log Z\), with \(\log Z\) estimated rather than learned; [Section E8.5](#extension-gflownets-5) gives the same correspondence for the fixed-reference RLHF target. The reported gradient uses the mean of the sampled rewards as the baseline, with no value network. [Yao et al., 2026](#ref-yao-2026-grpo) reinterpret this online policy mirror descent and related methods as regularized REINFORCE losses, and argue that group-relative REINFORCE, whose baseline is the within-group mean reward, has a natural off-policy interpretation.
 
 <a id="sec-erlvr-1"></a>
 
@@ -5988,9 +6072,23 @@ The sequence-level variant is worth writing out. GSPO replaces the token ratios 
 \tag{E5.2}
 \]
 
-and clips that one ratio against the output's score, \(\min\bigl(\bar\rho_{i,g}\widehat u^{\mathrm{rel}}_{i,g},\operatorname{clip}(\bar\rho_{i,g},1-\epsilon,1+\epsilon)\widehat u^{\mathrm{rel}}_{i,g}\bigr)\), averaged over outputs. Treating the whole output as one action, as in [Definition E4.1](#def-e3-1), the joint ratio formed as in [Remark B.4.3](#rem-b-4-3) is \(\prod_t\rho_{i,g,t}=\bar\rho_{i,g}^{\,T_{i,g}}\). It can be far from one for a long output even when every token ratio is close to one (the horizon effect of ratio products in [Section 3.4](#sec-3-4)); GSPO clips its \(1/T_{i,g}\) power, which stays on the scale of a single token ratio. A sequence-level reward gives every token of an output the same score, while each token ratio is a noisy single-sample importance weight. GSPO's analysis is that this noise accumulates over long outputs and is worsened by token-level clipping, whereas the sequence ratio matches the granularity of the reward. The length normalization keeps \(\bar\rho\) in a stable numerical range, and the clip bounds are accordingly much narrower than for token ratios (\(3\times10^{-4}\) and \(4\times10^{-4}\) in the paper's setting). The \(1/T_{i,g}\) power also fixes the token weights: since \(\nabla_\theta\bar\rho_{i,g}=\bar\rho_{i,g}\tfrac1{T_{i,g}}\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t)\), an unclipped output gives each of its tokens weight \(\bar\rho_{i,g}\widehat u^{\mathrm{rel}}_{i,g}/T_{i,g}\), the per-output length normalization of [Theory E5.4](#theory-e3-9), which GSPO therefore keeps.
+and clips that one ratio against the output's score, \(\min\bigl(\bar\rho_{i,g}\widehat u^{\mathrm{rel}}_{i,g},\operatorname{clip}(\bar\rho_{i,g},1-\epsilon,1+\epsilon)\widehat u^{\mathrm{rel}}_{i,g}\bigr)\), averaged over outputs. Treating the whole output as one action, as in [Definition E4.1](#def-e3-1), the joint ratio formed as in [Remark B.4.3](#rem-b-4-3) is \(\prod_t\rho_{i,g,t}=\bar\rho_{i,g}^{\,T_{i,g}}\). It can be far from one for a long output even when every token ratio is close to one (the horizon effect of ratio products in [Section 3.4](#sec-3-4)); GSPO clips its \(1/T_{i,g}\) power, which stays on the scale of a single token ratio.
 
-CISPO keeps every token's score-function term and only caps its weight: each token contributes \(\operatorname{sg}\bigl[\operatorname{clip}(\rho_t,1-\epsilon^{\mathrm{IS}}_{\mathrm{low}},1+\epsilon^{\mathrm{IS}}_{\mathrm{high}})\bigr]\,\widehat u^{\mathrm{rel}}\,\log\pi_\theta(a_t\mid h_t)\), and the sum is divided by the total number of tokens in the group. Here \(\operatorname{sg}\) (stop-gradient) treats its argument as a constant when differentiating, and \(\epsilon^{\mathrm{IS}}_{\mathrm{low}},\epsilon^{\mathrm{IS}}_{\mathrm{high}}\) are CISPO's own bounds on the importance weight, not DAPO's clip bounds. The authors set \(\epsilon^{\mathrm{IS}}_{\mathrm{low}}\) so large that only the upper cap acts, so in practice the weight is \(\min(\rho_t,1+\epsilon^{\mathrm{IS}}_{\mathrm{high}})\). In PPO's clipped term a token beyond its favorable threshold contributes zero gradient ([Section 6.5](#sec-6-5)); here it still contributes, with a bounded weight.
+A sequence-level reward gives every token of an output the same score, while each token ratio is a noisy single-sample importance weight. GSPO's analysis is that this noise accumulates over long outputs and is worsened by token-level clipping, whereas the sequence ratio matches the granularity of the reward. The length normalization keeps \(\bar\rho\) in a stable numerical range, and the clip bounds are accordingly much narrower than for token ratios (\(3\times10^{-4}\) and \(4\times10^{-4}\) in the paper's setting). The \(1/T_{i,g}\) power also fixes the token weights: since
+
+\[
+\nabla_\theta\bar\rho_{i,g}=\bar\rho_{i,g}\,\frac1{T_{i,g}}\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t),
+\]
+
+an unclipped output gives each of its tokens weight \(\bar\rho_{i,g}\widehat u^{\mathrm{rel}}_{i,g}/T_{i,g}\), the per-output length normalization of [Theory E5.4](#theory-e3-9), which GSPO therefore keeps.
+
+CISPO keeps every token's score-function term and only caps its weight: each token contributes
+
+\[
+\operatorname{sg}\bigl[\operatorname{clip}(\rho_t,1-\epsilon^{\mathrm{IS}}_{\mathrm{low}},1+\epsilon^{\mathrm{IS}}_{\mathrm{high}})\bigr]\,\widehat u^{\mathrm{rel}}\,\log\pi_\theta(a_t\mid h_t),
+\]
+
+and the sum is divided by the total number of tokens in the group. Here \(\operatorname{sg}\) (stop-gradient) treats its argument as a constant when differentiating, and \(\epsilon^{\mathrm{IS}}_{\mathrm{low}},\epsilon^{\mathrm{IS}}_{\mathrm{high}}\) are CISPO's own bounds on the importance weight, not DAPO's clip bounds. The authors set \(\epsilon^{\mathrm{IS}}_{\mathrm{low}}\) so large that only the upper cap acts, so in practice the weight is \(\min(\rho_t,1+\epsilon^{\mathrm{IS}}_{\mathrm{high}})\). In PPO's clipped term a token beyond its favorable threshold contributes zero gradient ([Section 6.5](#sec-6-5)); here it still contributes, with a bounded weight.
 
 <a id="sec-erlvr-2"></a>
 
@@ -6028,7 +6126,7 @@ with \(\pi_{\mathrm{sampler}}\) the probability computed by the inference engine
 
 For a prompt with success probability \(p\), pass@\(K\) is \(1-(1-p)^K\), the success probability of best-of-\(K\) sampling with the verifier ([Section E5.4](#ext-sequences-5)). It increases with \(p\), so at every \(K\) the model with the larger \(p\) on a prompt is ahead on it. It also tends to \(1\) for every \(p>0\), which compresses the differences on prompts that both models sometimes solve, so at large \(K\) the average over prompts is decided by the prompts that one model almost never solves.
 
-If training reached the KL-regularized optimum of [Proposition E4.4](#prop-e3-4), with the verifier's utility as the reward and the base model as \(\pi_{\mathrm{ref}}\), the trained model would be a tilt of the base model. A tilt reweights within the support of its reference, so it cannot solve prompts the reference never solves ([Section 6.1](#sec-6-1), [Eq. (6.1)](#eq-6-1)), which predicts that the trained model's advantage over the base model vanishes as \(K\to\infty\), on every prompt and on average over prompts, although it can first grow at moderate \(K\) on prompts with small \(p\). For a binary utility, an exact tilt maps a prompt's success probability \(p\in(0,1)\) to
+If training reached the KL-regularized optimum of [Proposition E4.4](#prop-e3-4), with the verifier's utility as the reward and the base model as \(\pi_{\mathrm{ref}}\), the trained model would be a tilt of the base model. A tilt reweights within the support of its reference, so it cannot solve prompts the reference never solves ([Section 6.1](#sec-6-1), [Eq. (6.1)](#eq-6-1)). This predicts that the trained model's advantage over the base model vanishes as \(K\to\infty\), on every prompt and on average over prompts, although it can first grow at moderate \(K\) on prompts with small \(p\). For a binary utility, an exact tilt maps a prompt's success probability \(p\in(0,1)\) to
 
 \[
 p\;\longmapsto\;\frac{p\,e^{1/\beta}}{p\,e^{1/\beta}+1-p}>p,
@@ -6105,7 +6203,13 @@ which falls as \(\beta\) decreases. When \(r_{\max}\) is the largest reward on a
 
 *Proof.* The accepted density is proportional to \(\pi_{\mathrm{ref}}(z\mid x)\,e^{(r-r_{\max})/\beta}\propto\pi_{\mathrm{ref}}(z\mid x)\,e^{r/\beta}\), which is \(\pi^*\). Integrating the acceptance probability against \(\pi_{\mathrm{ref}}\) gives the rate. Outputs with \(r=r_{\max}\) contribute their full reference mass to this expectation and every other term is nonnegative, so \(\Pr(\text{accept})\ge\pi_{\mathrm{ref}}(r=r_{\max})\), and the expected number of samples per accepted output, \(1/\Pr(\text{accept})\), is at most the reciprocal of that mass. \(\square\)
 
-Two consequences. A GFlowNet trained on the same target ([Section E8.5](#extension-gflownets-5)) replaces the per-sample cost of rejection by a one-time training cost and then samples from \(\pi^*\) directly. The acceptance probability is also an AWR-style exponential weight \(e^{r/\beta}\) ([Section 8.4](#sec-8-4)) divided by its largest value: for any loss \(f\), \(\mathbb E_{\pi_{\mathrm{ref}}}[\mathbf 1\{\text{accept}\}\,f]=e^{-r_{\max}/\beta}\,\mathbb E_{\pi_{\mathrm{ref}}}[e^{r/\beta}f]\), so maximum likelihood on the accepted outputs has, up to that constant factor, the same expected loss as a weighted fit to all reference samples.
+Two consequences. A GFlowNet trained on the same target ([Section E8.5](#extension-gflownets-5)) replaces the per-sample cost of rejection by a one-time training cost and then samples from \(\pi^*\) directly. The acceptance probability is also an AWR-style exponential weight \(e^{r/\beta}\) ([Section 8.4](#sec-8-4)) divided by its largest value: for any loss \(f\),
+
+\[
+\mathbb E_{\pi_{\mathrm{ref}}}[\mathbf 1\{\text{accept}\}\,f]=e^{-r_{\max}/\beta}\,\mathbb E_{\pi_{\mathrm{ref}}}[e^{r/\beta}f],
+\]
+
+so maximum likelihood on the accepted outputs has, up to that constant factor, the same expected loss as a weighted fit to all reference samples.
 
 With a binary verifier and \(\beta\to0\), the acceptance rate tends to the reference success probability \(p\) and the rule reduces to keeping the correct outputs, whose law \(\pi_{\mathrm{ref}}(z\mid x,\text{correct})\) is the Bayesian posterior of [Section 6.1](#tilt-bayes-reading) conditioned on success.
 
@@ -6313,7 +6417,7 @@ Noise sits at \(u=0\), the action at \(u=1\), and the conditional velocity \(U\)
 
 Many pairs cross the same point \((u,x)\) with different velocities, yet one field \(v(u,x;s)\) must serve them all. Squared error is minimized by a conditional mean, so the best field averages the velocities of the paths through each point. With weights \(w\), the pointwise minimizer \(v^*\) of \(\mathbb E[w\,\|v-U\|^2\mid X_u=x,S=s]\) is the \(w\)-weighted conditional mean of \(U\). Since \(w\) is the density of \(\widetilde\pi\) with respect to \(\mu\), this is the conditional mean of \(U\) when the endpoint \(A\) is drawn from \(\widetilde\pi\) instead of \(\mu\): the weights change the law of the endpoint and nothing else ([Proposition E7.4](#prop-e5-3)).
 
-Under the transport conditions of [Appendix B.10](#appendix-b-10), integrating \(v^*\) from fresh noise reproduces the law of \(X_u\) at every \(u<1\), and the samples converge to \(\widetilde\pi\) as \(u\uparrow1\) (for point-mass targets, such as the two-point law \(A=\pm1\) of [Figure E7.1](#fig-f16) or the MPO candidates of Example B, the field becomes singular at \(u=1\), so the endpoint is reached only in this limit). For the two-peak target of Example B this recovers both peaks, where action regression returned the mean; [Figure E7.1](#fig-f16) shows the paths and the contrast.
+Under the transport conditions of [Appendix B.10](#appendix-b-10), integrating \(v^*\) from fresh noise reproduces the law of \(X_u\) at every \(u<1\), and the samples converge to \(\widetilde\pi\) as \(u\uparrow1\). (For point-mass targets, such as the two-point law \(A=\pm1\) of [Figure E7.1](#fig-f16) or the MPO candidates of Example B, the field becomes singular at \(u=1\), so the endpoint is reached only in this limit.) For the two-peak target of Example B this recovers both peaks, where action regression returned the mean; [Figure E7.1](#fig-f16) shows the paths and the contrast.
 
 <a id="fig-f16"></a>
 
@@ -6444,7 +6548,7 @@ The first two routes are developed mainly for offline RL, where they work from a
 =\exp\Bigl(\widehat{\mathcal L}_{\mathrm{CFM}}(\theta_{\mathrm{old}})-\widehat{\mathcal L}_{\mathrm{CFM}}(\theta)\Bigr),
 \]
 
-where each \(\widehat{\mathcal L}_{\mathrm{CFM}}\) is a Monte Carlo average of the flow-matching loss at the sampled action over draws of flow time and noise, and inserts this ratio into the PPO-clip objective ([McAllister et al., 2026](#ref-mcallister-2026-fpo)). A better fit at the sampled action raises the ratio, as a likelihood ratio would, but it is a surrogate, and the paper's experiments train policies from scratch.
+where each \(\widehat{\mathcal L}_{\mathrm{CFM}}\) is a Monte Carlo average of the flow-matching loss at the sampled action over draws of flow time and noise, and inserts this ratio into the PPO-clip objective ([McAllister et al., 2026](#ref-mcallister-2026-fpo)). A better fit at the sampled action raises the ratio, as a likelihood ratio would, but it is a surrogate. The paper's experiments train policies from scratch.
 
 **Flow-based vision–language–action policies.** Vision–language–action (VLA) models such as π0 and π0.5 (model names, not policy iterates) generate actions with a flow-matching head, so their action log-likelihoods are intractable. [Chen et al., 2025](#ref-chen-2025-pirl) (\(\pi\)RL) apply PPO with two likelihood devices: Flow-Noise models the denoising process as a discrete-time MDP with a learnable noise network for exact log-likelihoods, and Flow-SDE converts the ODE to an SDE so that each denoising step becomes a Gaussian action, as in DPPO. They report large gains in success rate on the LIBERO benchmark for few-shot fine-tuned models.
 
@@ -6476,7 +6580,7 @@ where each \(\widehat{\mathcal L}_{\mathrm{CFM}}\) is a Monte Carlo average of t
 
 ### Extension E8. GFlowNets: reward-proportional sampling and exponential tilting
 
-A **generative flow network (GFlowNet)** learns a construction policy that samples a completed object \(x\) with probability proportional to a positive reward \(R(x)\), so that, when \(R\) is only a proxy to be checked later (molecule or sequence design), many distinct high-reward modes are covered instead of one maximizer ([Bengio et al., 2021](#ref-bengio-2021)). When objects are built along a tree, this target is the exponential tilt of [Section 6.1](#sec-6-1) and the maximum-entropy RL solution of [Section 7.3](#sec-7-3) with terminal reward \(\log R\), the structure of the RLHF optimum [Eq. (E4.3)](#eq-e3-3). When one object has several construction paths (a DAG), a backward policy must correct the path count; no later chapter depends on this extension.
+A **generative flow network (GFlowNet)** learns a construction policy that samples a completed object \(x\) with probability proportional to a positive reward \(R(x)\), so that, when \(R\) is only a proxy to be checked later (molecule or sequence design), many distinct high-reward modes are covered instead of one maximizer ([Bengio et al., 2021](#ref-bengio-2021)). When objects are built along a tree, this target is the exponential tilt of [Section 6.1](#sec-6-1) and the maximum-entropy RL solution of [Section 7.3](#sec-7-3) with terminal reward \(\log R\), the structure of the RLHF optimum [Eq. (E4.3)](#eq-e3-3). When one object has several construction paths (a DAG), a backward policy must correct the path count. No later chapter depends on this extension.
 
 <div class="guide">
 
@@ -6692,7 +6796,7 @@ P_F^*(v\mid s)=\exp\!\left(Q_{\mathrm G}(s,v)-V_{\mathrm G}(s)\right).
 
 On a tree each object has one construction path, so \(P_B\equiv1\) and the edge rewards vanish; on a DAG the \(\log P_B\) edge reward is the multi-path correction of [Example E8.2](#ex-e6-2). TB regression seeks the policy that [Proposition E8.6](#prop-e6-5a) characterizes, but it is not itself a soft Bellman update.
 
-**Detailed balance as a soft TD error.** By [Proposition E8.6](#prop-e6-5a), \(\log F\) is the soft value. With the edge reward \(r(s,v):=\log P_B(s\mid v)-\log P_F(v\mid s)\), the edge reward of [Theory E8.5](#theory-e6-5) plus the sampled entropy term, the logarithm of the detailed-balance residual, \(\log F(s)+\log P_F(v\mid s)-\log F(v)-\log P_B(s\mid v)\), is the negative of the one-step residual \(r(s,v)+\log F(v)-\log F(s)\) of [Eq. (3.2)](#eq-3-2) with \(\gamma=1\), where the terminal value \(\log F(x)=\log R(x)\) is kept as the bootstrap value instead of being zeroed by \(1-d\).
+**Detailed balance as a soft TD error.** By [Proposition E8.6](#prop-e6-5a), \(\log F\) is the soft value. With the edge reward \(r(s,v):=\log P_B(s\mid v)-\log P_F(v\mid s)\), the edge reward of [Theory E8.5](#theory-e6-5) plus the sampled entropy term, the logarithm of the detailed-balance residual, \(\log F(s)+\log P_F(v\mid s)-\log F(v)-\log P_B(s\mid v)\), is the negative of the one-step residual \(r(s,v)+\log F(v)-\log F(s)\) of [Eq. (3.2)](#eq-3-2) with \(\gamma=1\). The terminal value \(\log F(x)=\log R(x)\) is kept as the bootstrap value instead of being zeroed by \(1-d\).
 
 Summing the detailed-balance residuals along a complete path telescopes, because the intermediate \(\log F\) cancel and \(F(x)=R(x)\), to the TB residual with \(\zeta_Z=\log F(s_{\mathrm{root}})\); the TD residuals sum to its negative, the Monte Carlo error of [Eq. (3.4)](#eq-3-3) at \(\gamma\lambda=1\). Detailed balance is therefore the one-step, bootstrapped end of the trade-off of [Section 3.2](#sec-3-2), and trajectory balance its Monte Carlo end, which learns no state flow, only the scalar \(\zeta_Z\). Losses summed over sub-paths lie in between.
 
@@ -6715,7 +6819,9 @@ Reading a GFlowNet as entropy-regularized control ([Section E8.4](#extension-gfl
 
 **Potential-based shaping carries over.** Because the GFlowNet target is the optimum of this entropy-regularized control problem, the conclusion of [Remark 2.10](#rem-2-7a) holds with \(\gamma=1\) and the log-sum-exp backup in place of the maximum. Its proof uses the \(\gamma<1\) contraction only for uniqueness; on the finite DAG, backward induction from the completed objects gives uniqueness instead. Add \(\Phi(v)-\Phi(s)\) to the reward of every edge \(s\to v\), with \(\Phi=0\) at completed objects. The soft values become \(Q_{\mathrm G}(s,v)-\Phi(s)\) and \(V_{\mathrm G}(s)-\Phi(s)\), so the forward policy \(\exp(Q_{\mathrm G}-V_{\mathrm G})\) and the terminal law \(R/Z\) are unchanged. The objective \(\mathcal J_{\mathrm G}\) changes by the constant \(-\Phi(s_{\mathrm{root}})\), the telescoped sum of the added rewards along any path, so the root value \(\log Z\) becomes \(\log Z-\Phi(s_{\mathrm{root}})\). A potential that scores partial objects, such as the energy of a partly built molecule, gives credit at every step of a long construction, as the learned value does in GAE, which is shaping with \(\Phi=V\) ([Section 5.4](#sec-5-4)). Forward-looking GFlowNets use this idea and can then also learn from incomplete paths ([Pan et al., 2023](#ref-pan-2023)). Shaping does not, however, find modes that the training paths never reach.
 
-**Training with PPO.** [Zykova-Myzina et al., 2026](#ref-zykova-2026) apply PPO to the control problem of [Theory E8.5](#theory-e6-5). With \(P_B\) fixed, the rewards \(\log P_B\) and \(\log R\) do not depend on the policy. Their Ent-PPO approximates soft policy iteration at unit temperature. Let \(\pi_k\) generate the paths, let \(A^{\pi_k}_{\mathrm{soft}}(s,a):=Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi_k(a\mid s)-V^{\pi_k}_{\mathrm{soft}}(s)\) be its soft advantage, which includes the entropy term \(-\log\pi_k\), and let \(\widehat A^{\mathrm{soft}}_k\) be its GAE estimate from a learned value network. At each visited state, maximizing the soft improvement objective \(\mathbb E_{a\sim\pi}[Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi(a\mid s)]\) over \(\pi\) is the same as maximizing \(\mathbb E_{\pi}[A^{\pi_k}_{\mathrm{soft}}]-D_{\mathrm{KL}}(\pi\,\|\,\pi_k)\), because the two differ only by a term that does not depend on \(\pi\). The loss is the PPO surrogate of [Section 6.5](#sec-6-5) with the ratio term clipped and this KL term, at unit weight, kept unclipped. In the ingredients of [Eq. (8.1)](#eq-8-9), the utility is \(U_k=\widehat A^{\mathrm{soft}}_k\), the proximal weight is \(\eta_k=1\) with \(\beta=0\), and the first line is already the full soft policy-iteration step; the [table of Section 8.5](#kl-direction-table) places this choice beside PPO and SAC. The unit weight is fixed by the entropy term, not tuned, so the clip range, not the KL weight, is the free control on how far the policy moves from \(\pi_k\) in the epochs on one batch. The authors report that without the KL term training plateaus at a worse level as the number of epochs per batch grows (with little effect at four epochs), and that without clipping it becomes unstable.
+**Training with PPO.** [Zykova-Myzina et al., 2026](#ref-zykova-2026) apply PPO to the control problem of [Theory E8.5](#theory-e6-5). With \(P_B\) fixed, the rewards \(\log P_B\) and \(\log R\) do not depend on the policy. Their Ent-PPO approximates soft policy iteration at unit temperature. Let \(\pi_k\) generate the paths, let \(A^{\pi_k}_{\mathrm{soft}}(s,a):=Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi_k(a\mid s)-V^{\pi_k}_{\mathrm{soft}}(s)\) be its soft advantage, which includes the entropy term \(-\log\pi_k\), and let \(\widehat A^{\mathrm{soft}}_k\) be its GAE estimate from a learned value network. At each visited state, maximizing the soft improvement objective \(\mathbb E_{a\sim\pi}[Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi(a\mid s)]\) over \(\pi\) is the same as maximizing \(\mathbb E_{\pi}[A^{\pi_k}_{\mathrm{soft}}]-D_{\mathrm{KL}}(\pi\,\|\,\pi_k)\), because the two differ only by a term that does not depend on \(\pi\).
+
+The loss is the PPO surrogate of [Section 6.5](#sec-6-5) with the ratio term clipped and this KL term, at unit weight, kept unclipped. In the ingredients of [Eq. (8.1)](#eq-8-9), the utility is \(U_k=\widehat A^{\mathrm{soft}}_k\), the proximal weight is \(\eta_k=1\) with \(\beta=0\), and the first line is already the full soft policy-iteration step; the [table of Section 8.5](#kl-direction-table) places this choice beside PPO and SAC. The unit weight is fixed by the entropy term, not tuned, so the clip range, not the KL weight, is the free control on how far the policy moves from \(\pi_k\) in the epochs on one batch. The authors report that without the KL term training plateaus at a worse level as the number of epochs per batch grows (with little effect at four epochs), and that without clipping it becomes unstable.
 
 [Niu et al., 2024](#ref-niu-2024) earlier trained GFlowNets with policy gradients, using a policy-dependent reward that links flow balance to the expected accumulated reward. [Zykova-Myzina et al., 2026](#ref-zykova-2026) report that policy-gradient training with such a reward omits an entropy correction when a batch is reused over several epochs, and that Ent-PPO converges faster and uses data more efficiently than standard GFlowNet objectives on synthetic and molecular benchmarks.
 
@@ -7280,7 +7386,13 @@ D_{\mathrm{KL}}\!\left(
 
 where \(\widetilde\pi_{k+1,\eta}(a\mid s)\propto\pi_k(a\mid s)\exp(\widehat Q^{\pi_k}(s,a)/\eta)\) is the exponential target of [Section 8.3](#sec-8-3) at temperature \(\eta\), so an interior minimizer of \(\mathcal G_k\) meets the KL budget.
 
-Differentiating once more, \(\mathcal G_k''(\eta)=\eta^{-3}\,\mathbb E_{S\sim\nu}\operatorname{Var}_{A\sim\widetilde\pi_{k+1,\eta}(\cdot\mid S)}\bigl[\widehat Q^{\pi_k}(S,A)\bigr]\ge0\). So \(\mathcal G_k\) is convex, and the average KL of the target decreases as \(\eta\) grows: a smaller budget gives a larger temperature. Under strong duality, the tilt at the minimizing \(\eta\) solves [Eq. (8.5)](#eq-new-mpo-estep). MPO chooses its temperature by minimizing \(\mathcal G_k\); in practice, candidate actions from the old actor approximate the inner expectation.
+Differentiating once more,
+
+\[
+\mathcal G_k''(\eta)=\eta^{-3}\,\mathbb E_{S\sim\nu}\operatorname{Var}_{A\sim\widetilde\pi_{k+1,\eta}(\cdot\mid S)}\bigl[\widehat Q^{\pi_k}(S,A)\bigr]\ge0.
+\]
+
+So \(\mathcal G_k\) is convex, and the average KL of the target decreases as \(\eta\) grows: a smaller budget gives a larger temperature. Under strong duality, the tilt at the minimizing \(\eta\) solves [Eq. (8.5)](#eq-new-mpo-estep). MPO chooses its temperature by minimizing \(\mathcal G_k\); in practice, candidate actions from the old actor approximate the inner expectation.
 
 *Proof.* At states with positive weight under \(\nu\), maximizing the Lagrangian (the objective minus weighted constraint violations) separates into statewise problems of the tilt form, with utility \(U=\widehat Q^{\pi_k}\), reference \(q_{\mathrm{ref}}=\pi_k\), and penalty \(\eta\); states outside that support do not affect this objective. By the tilt identity of [Section 6.1](#exponential-tilt-identity), each statewise maximizer is the exponential target displayed in [Section 8.3](#sec-8-3). The maximal Lagrangian value, including the \(+\eta\epsilon_{\mathrm{KL}}\) term from \(-\eta(D_{\mathrm{KL}}-\epsilon_{\mathrm{KL}})\), is exactly the scalar dual \(\mathcal G_k(\eta)\) stated above.
 
@@ -7294,7 +7406,13 @@ Since
 \end{aligned}
 \]
 
-differentiating under \(\mathbb E_{S\sim\nu}\) gives the displayed derivative, which vanishes at an interior minimum, where the expected KL equals \(\epsilon_{\mathrm{KL}}\). For the second derivative, differentiate the tilted mean: \(\tfrac{d}{d\eta}\mathbb E_{\widetilde\pi_{k+1,\eta}}[\widehat Q]=-\eta^{-2}\operatorname{Var}_{\widetilde\pi_{k+1,\eta}}[\widehat Q]\). With \(D_{\mathrm{KL}}(\widetilde\pi_{k+1,\eta}\|\pi_k)=\mathbb E_{\widetilde\pi_{k+1,\eta}}[\widehat Q]/\eta-\log\mathbb E_{\pi_k}e^{\widehat Q/\eta}\), this gives \(\tfrac{d}{d\eta}D_{\mathrm{KL}}(\widetilde\pi_{k+1,\eta}\|\pi_k)=-\eta^{-3}\operatorname{Var}_{\widetilde\pi_{k+1,\eta}}[\widehat Q]\), and hence \(\mathcal G_k''\). \(\square\)
+differentiating under \(\mathbb E_{S\sim\nu}\) gives the displayed derivative, which vanishes at an interior minimum, where the expected KL equals \(\epsilon_{\mathrm{KL}}\). For the second derivative, differentiate the tilted mean: \(\tfrac{d}{d\eta}\mathbb E_{\widetilde\pi_{k+1,\eta}}[\widehat Q]=-\eta^{-2}\operatorname{Var}_{\widetilde\pi_{k+1,\eta}}[\widehat Q]\). With
+
+\[
+D_{\mathrm{KL}}(\widetilde\pi_{k+1,\eta}\|\pi_k)=\mathbb E_{\widetilde\pi_{k+1,\eta}}[\widehat Q]/\eta-\log\mathbb E_{\pi_k}e^{\widehat Q/\eta},
+\]
+
+this gives \(\tfrac{d}{d\eta}D_{\mathrm{KL}}(\widetilde\pi_{k+1,\eta}\|\pi_k)=-\eta^{-3}\operatorname{Var}_{\widetilde\pi_{k+1,\eta}}[\widehat Q]\), and hence \(\mathcal G_k''\). \(\square\)
 
 This positive-multiplier calculation does not cover every boundary case: an inactive constraint can lead to a zero multiplier, handled through the \(\eta\downarrow0\) limit when appropriate. Using a finite set of sampled candidate actions also replaces the population expectations by empirical ones, so solving the sampled dual controls that sampled problem.
 
@@ -7414,7 +7532,7 @@ so the two agree in value at collection but not in gradient. Directly summing th
 
 <a id="prop-b-9-4"></a>
 
-**Proposition B.9.4 (The k1, k2, k3 estimator family).** The penalty above is one member of a family of single-sample KL estimators ([Schulman, 2020](#ref-schulman-2020-kl)). For a token \(A\sim p_\theta\) at a fixed history, with \(\rho^{\mathrm{ref}}_\theta=q/p_\theta\) as above, note that
+**Proposition B.9.4 (The k1, k2, k3 estimator family).** The penalty above is one member of a family of single-sample KL estimators ([Schulman, 2020](#ref-schulman-2020-kl)). For a token \(A\sim p_\theta\) at a fixed history, with \(\rho^{\mathrm{ref}}_\theta=q/p_\theta\) as above,
 
 \[
 D_{\mathrm{KL}}(p_\theta\|q)=\mathbb E_{A\sim p_\theta}[-\log\rho^{\mathrm{ref}}_\theta(A)].
@@ -7438,7 +7556,7 @@ Then the three rows of the [estimator table](#kl-estimator-table) of Extension E
 
 Average over \(A\sim p_{\theta_k}\) at \(\theta=\theta_k\). For k1, the score has mean zero, \(\mathbb E_{p_\theta}[\psi_\theta]=0\). For k2, \(\mathbb E_{p_\theta}[-\log \rho^{\mathrm{ref}}_\theta\,\psi_\theta]=\mathbb E_{p_\theta}[\log(p_\theta/q)\,\psi_\theta]=\nabla_\theta D_{\mathrm{KL}}(p_\theta\Vert q)\), the second display of [Proposition B.9.2](#prop-b-9-2). For k3, the first display of [Proposition B.9.2](#prop-b-9-2) gives \(\nabla_\theta D_{\mathrm{KL}}(q\Vert p_\theta)\). The unbiasedness of k1 is the identity stated before the list, and that of k3 is [Proposition B.9.1](#prop-b-9-1). \(\square\)
 
-k3 is k1 plus the zero-mean control variate \(\rho^{\mathrm{ref}}_\theta-1\), the same device as the baseline of [Section 5.2](#sec-5-2): a term with zero mean changes the variance but not the expectation; since \(\log x\le x-1\), each sample is nonnegative, and when \(p_\theta\) is close to \(q\) the control variate cancels most of k1's first-order noise.
+k3 is k1 plus the zero-mean control variate \(\rho^{\mathrm{ref}}_\theta-1\), the same device as the baseline of [Section 5.2](#sec-5-2): a term with zero mean changes the variance but not the expectation. Since \(\log x\le x-1\), each sample is nonnegative, and when \(p_\theta\) is close to \(q\) the control variate cancels most of k1's first-order noise.
 
 For the two-token example above, the actor-to-reference KL is about \(0.1927\) and the reference-to-actor KL is \(0.2231\). The three estimators k1, k2, k3 have means \(0.1927\), \(0.1723\), and \(0.1927\) and variances \(0.3075\), \(0.0153\), and \(0.0382\); their expected logit derivatives as losses are \(0\), \(0.2218\), and \(0.3000\), matching the two derivatives computed above.
 
@@ -7557,7 +7675,7 @@ The audit of [C.1](#appendix-c-1) and the diagnostics of [C.3](#appendix-c-3) co
 2. **Fix the task.** Hold the environment, initial-state distribution, horizon, termination rules, and reward definition fixed across methods. Distinguish a task deadline from a data-collection cutoff.
 3. **Define the metric.** Report environment return separately from training losses and, for SAC, from reward-plus-entropy return. Critic loss measures agreement with fitting targets; an actor surrogate measures its update objective. Neither is an observed return from the deployed policy, as [Example 3.9](#coverage-counterexample) illustrates. For verifier-rewarded language models, report pass@1 and pass@\(K\) separately ([Section E5.3](#sec-erlvr-2)), since they can rank a trained and a base model differently.
 4. **Declare the budget.** Report environment interactions, gradient updates, and elapsed time as relevant, and state which budget is held fixed. Replay permits different update counts per interaction; a flow actor may require several field evaluations per action. These costs are not interchangeable.
-5. **Report uncertainty and separate selection from final reporting.** Use independent training runs (extra evaluation episodes do not replace them), state the aggregation and uncertainty measure, and choose checkpoints and hyperparameters on validation evaluations rather than on the outcomes reserved for final reporting, disclosing the selection rule and tuning budget. Selecting the best of several checkpoints or configurations on the same evaluation episodes is a maximization over noisy estimates, so the winning score is biased upward ([Theory 3.6](#maximization-bias)); a fresh evaluation of the selected policy is free of this bias.
+5. **Report uncertainty and separate selection from final reporting.** Use independent training runs (extra evaluation episodes do not replace them), and state the aggregation and uncertainty measure. Choose checkpoints and hyperparameters on validation evaluations rather than on the outcomes reserved for final reporting, and disclose the selection rule and tuning budget. Selecting the best of several checkpoints or configurations on the same evaluation episodes is a maximization over noisy estimates, so the winning score is biased upward ([Theory 3.6](#maximization-bias)); a fresh evaluation of the selected policy is free of this bias.
 6. **State offline-evaluation access.** With no environment evaluation, an off-policy return estimate, such as the importance-weighted return of [Section 3.4](#sec-3-4), needs its own assumptions and coverage justification. If environment rollouts are available for final evaluation, distinguish them from training data and disclose whether any rollout feedback was used for selection.
 
 ---

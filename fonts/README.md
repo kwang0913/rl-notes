@@ -1,6 +1,17 @@
 # Fonts
 
-The notes' body text is set in **Latin Modern Roman 10** (Latin Modern 2.004), which matches the Computer Modern style of the KaTeX math. The four faces are bundled here and loaded with `@font-face` in the style block at the top of `reinforcement_learning_foundations_and_evolution.md`, so that an export with `planner_check/tools/render/exportpdf.js` uses the same font, and paginates identically, whatever fonts the exporting machine has installed (see `planner_check/tools/render/README.md`). An export from VS Code (Markdown Preview Enhanced) cannot load these files and uses the fonts installed on the machine; to get the same PDF that way, install the four files first.
+Two Computer Modern families are bundled here, so that every build uses the same fonts whatever the machine has installed.
+
+**Body text of the notes: New Computer Modern 10, Book weight** (New Computer Modern 8.1.1). It is the Computer Modern design of the KaTeX math with slightly heavier strokes than Latin Modern, which reads better at 10 pt. The four faces are loaded with `@font-face` in the style block at the top of `reinforcement_learning_foundations_and_evolution.md`.
+
+| File | Face |
+|---|---|
+| `NewCM10-Book.otf` | Regular (Book weight) |
+| `NewCM10-BookItalic.otf` | Italic |
+| `NewCM10-Bold.otf` | Bold |
+| `NewCM10-BoldItalic.otf` | Bold italic |
+
+**Figure text: Latin Modern Roman 10** (Latin Modern 2.004), used by `figures/src/style.py` for the matplotlib figures, whose text is converted to paths in the SVGs.
 
 | File | Face |
 |---|---|
@@ -9,4 +20,10 @@ The notes' body text is set in **Latin Modern Roman 10** (Latin Modern 2.004), w
 | `lmroman10-bold.otf` | Bold |
 | `lmroman10-bolditalic.otf` | Bold italic |
 
-Source: GUST e-foundry, Latin Modern 2.004 (https://www.gust.org.pl/projects/e-foundry/latin-modern). The files are unmodified and are distributed under the GUST Font License (`GUST-FONT-LICENSE.txt`), a LaTeX Project Public License 1.3c variant; they are not covered by the CC BY 4.0 license of the notes.
+An export with `planner_check/tools/render/exportpdf.js` uses these files and paginates identically on any machine (see `planner_check/tools/render/README.md`). An export from VS Code (Markdown Preview Enhanced) cannot load them and uses the fonts installed on the machine; to get the same PDF that way, install the four New Computer Modern files first.
+
+Sources and licenses. The files are unmodified.
+- New Computer Modern: CTAN package `newcomputermodern` (https://ctan.org/pkg/newcomputermodern). The four faces above are distributed under the GUST Font License (`GUST-FONT-LICENSE.txt`); `NewCM-License.txt` is the package's license file, which also covers faces not bundled here.
+- Latin Modern: GUST e-foundry (https://www.gust.org.pl/projects/e-foundry/latin-modern), GUST Font License (`GUST-FONT-LICENSE.txt`).
+
+The GUST Font License is a LaTeX Project Public License 1.3c variant. The fonts are not covered by the CC BY 4.0 license of the notes.
