@@ -1,6 +1,6 @@
 # Design decisions and conventions of the RL lecture notes
 
-Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (202 pages, about 86,700 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
+Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (212 pages, about 86,700 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
 
 ## 1. Purpose and audience
 
@@ -130,7 +130,7 @@ Do not propose these again unless you have a strong new reason. If you disagree,
   - Genie;
   - sources of process labels;
   - the link between chunks and semi-Markov options;
-  - the definition of \(A^*\) in 2.1 (E1 uses it);
+  - the definition of the optimal advantage \(A^*:=Q^*-V^*\) in 2.1 (it records that \(A^*\le0\) with equality exactly at the maximizers of \(Q^*(s,\cdot)\), the optimality condition in advantage form; the converse of Theory 8.2 uses the gap \(A^*\le-\Delta\)). E1's greedy next action is written \(A'\), not \(A^*\);
   - the position of Remark 2.10 (its proof uses Proposition 2.7);
   - Proposition 8.10 and Theory 8.11 inside the MPO section;
   - the interpretive paragraphs in 5.4 and 6.3;
@@ -161,7 +161,10 @@ Do not propose these again unless you have a strong new reason. If you disagree,
 - **References.**
   - About 180 entries, all checked against their source pages.
   - More than eight authors are shortened to "et al.".
-  - Labels with the same author and year take a/b suffixes.
+  - Labels with the same first-author surname and year take a/b suffixes, even when the authors are different people.
+  - The year is the year of the venue; an earlier arXiv version does not change it. A conference name carries no year unless the year is part of a proceedings or workshop title (ECML, workshops). Exception: DreamerV3 (Hafner et al., 2023) is cited as its preprint, whose title differs from the 2025 *Nature* version noted in the entry.
+  - Conference papers give the venue only (no pages; a PMLR link is labeled by its volume); journal papers give volume(issue), pages. Workshops are listed as the venue.
+  - Entries link a DOI, an official proceedings, JMLR or publisher page, OpenReview, or arXiv; Schulman's blog post, the Rummery–Niranjan report and the OPT 2025 workshop paper link their own pages. Bertsekas–Tsitsiklis, the Watkins thesis, and the 1999/2002 ICML papers of Ng et al. and Kakade–Langford have no link.
 
 ## 7. Verification already done
 

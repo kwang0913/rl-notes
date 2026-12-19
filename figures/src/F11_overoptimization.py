@@ -14,8 +14,8 @@ al2, be2 = 2.0, 0.2
 gold2 = d * (al2 - be2 * d); proxy2 = d * (2.8 - 0.12 * d)
 dstar2 = al2 / (2 * be2)
 print('peaks', dstar, dstar2)
-for ax, g, p, ds, lab, ttl, ft in [(axes[0], gold, proxy, dstar, '(a)', 'RL', r'gold $=d(\alpha-\beta\log d)$'),
-                                  (axes[1], gold2, proxy2, dstar2, '(b)', 'best-of-$n$', r'gold $=d(\alpha-\beta d)$')]:
+for ax, g, p, ds, lab, ttl, ft in [(axes[0], gold, proxy, dstar, '(a)', 'RL', r'gold $=d(\alpha_{\mathrm{RL}}-\beta_{\mathrm{RL}}\log d)$'),
+                                  (axes[1], gold2, proxy2, dstar2, '(b)', 'best-of-$n$', r'gold $=d(\alpha_{\mathrm{bon}}-\beta_{\mathrm{bon}} d)$')]:
     ax.plot(d, p, color=ORANGE_D, lw=1.6)
     ax.plot(d, g, color=BLUE, lw=1.6)
     gs = ds * (al - be * np.log(ds)) if lab == '(a)' else ds * (al2 - be2 * ds)
