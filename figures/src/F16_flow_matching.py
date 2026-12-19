@@ -52,7 +52,7 @@ ax.text(1.03, 0.0, r'squared-error' '\n' r'regression:' '\n' r'$\mathbb{E}[A]=0$
 ax.set_xlim(-0.02, 1.45); ax.set_xticks([0, 0.5, 1]); ax.set_xlabel(r'flow time $u$')
 ax.spines['bottom'].set_bounds(0, 1)
 ax.set_ylim(-3, 3)
-ax.text(0.5, -2.75, r'integrate $dX_u/du=v^*(u,X_u)$', fontsize=8, ha='center', va='center')
+ax.text(0.5, -2.75, r'integrate $dY_u/du=v^*(u,Y_u)$', fontsize=8, ha='center', va='center')
 panel_label(ax, '(b)')
 fig.tight_layout(w_pad=1.0)
 save(fig, 'F16_flow_matching')

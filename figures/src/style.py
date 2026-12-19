@@ -14,7 +14,10 @@ from matplotlib import font_manager as fm
 import matplotlib.pyplot as plt
 import numpy as np
 
-_LM = '/usr/share/texmf/fonts/opentype/public/lm/'
+# Latin Modern Roman: the copy bundled with the notes (../../fonts), else a TeX Live install.
+_LM = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts') + os.sep
+if not os.path.exists(_LM + 'lmroman10-regular.otf'):
+    _LM = '/usr/share/texmf/fonts/opentype/public/lm/'
 for _f in ('lmroman10-regular.otf', 'lmroman10-bold.otf',
            'lmroman10-italic.otf', 'lmroman10-bolditalic.otf'):
     fm.fontManager.addfont(_LM + _f)

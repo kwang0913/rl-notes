@@ -39,7 +39,7 @@ gx = lambda i: (cx[i] + cx[i + 1]) / 2
 arr((cx[0] + W / 2, yt), (cx[1] - W / 2, yt)); T(gx(0), yt + 0.45, 'act\n' r'($\epsilon$-greedy)', linespacing=1.1)
 arr((cx[1] + W / 2, yt), (cx[2] - W / 2, yt)); T(gx(1), yt + 0.45, 'store\n' r'$(s,a,r,s^\prime,d)$', linespacing=1.1)
 arr((cx[0], yb + H / 2), (cx[0], yt - H / 2)); T(cx[0] - 0.1, (yt + yb) / 2, 'semi-gradient\nstep', ha='right', linespacing=1.1)
-arr((cx[1] - W / 2, yb), (cx[0] + W / 2, yb)); T(gx(0), yb - 0.22, r'target $y$')
+arr((cx[1] - W / 2, yb), (cx[0] + W / 2, yb)); T(gx(0), yb - 0.2, r"$\mathrm{max}_{a'}$" '\n' r"$Q_{\bar\phi}(s',a')$", linespacing=1.1)
 arr((cx[0] + 0.5, yt - H / 2), (cx[1] - 0.35, yb + H / 2), ls=(0, (1.5, 2)), color=ORANGE_D)
 T(3.3, 1.52, 'copy / Polyak', color=ORANGE_D)
 arr((cx[2] - 0.35, yt - H / 2), (cx[1] + 0.35, yb + H / 2), ls=(0, (4, 2)))
