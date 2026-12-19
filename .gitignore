@@ -1,0 +1,15 @@
+# editor settings
+.vscode/
+
+# personal study files kept out of the repository
+PPO_Complete_Derivation_CN.pdf
+SAC_Complete_Derivation_CN.pdf
+Flow_Matching_CN.pdf
+gflownet_summary.md
+
+# build artifacts
+__pycache__/
+*.pyc
+node_modules/
+figprev/
+.DS_Store
