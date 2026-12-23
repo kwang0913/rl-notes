@@ -1,6 +1,6 @@
 # Design decisions and conventions of the RL lecture notes
 
-Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (212 pages, about 86,700 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
+Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (202 pages, about 94,700 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
 
 ## 1. Purpose and audience
 
@@ -119,6 +119,8 @@ Do not propose these again unless you have a strong new reason. If you disagree,
   - remarks on publication history and benchmark anecdotes;
   - duplicated statements.
 - **Kept on purpose:**
+  - "On-policy" for PPO and iterative DPO means that each batch is collected by the current iterate. The note under the Section 9.3 table reconciles this with Definition 3.1; the other uses are not annotated.
+  - The Chapter 8 takeaway on the proximal KL and the Chapter 3 takeaway on Retrace and V-trace omit the step-size condition and the fixed point. Both are true as written, and the text gives the details.
   - the potential-based shaping remark;
   - the Retrace and V-trace formulas (marked optional on a first reading);
   - batch-TD certainty equivalence;
@@ -144,7 +146,7 @@ Do not propose these again unless you have a strong new reason. If you disagree,
   - compatible function approximation;
   - full proofs of Theory 8.2 (ii)–(iii).
 - **Recent work.** Methods from 2024–2026 are included in E4, E5, E7 and E8 (GRPO variants, Kimi k1.5, value-based LLM RL, FlowRL, TBA, Ent-PPO, diffusion maximum-entropy RL, and others). External results are written as the authors' claims. Preprints are marked as such.
-- **Length.** The current length is accepted. Chapter 8 is the longest chapter (about 8,300 words) and E5 is about 5,300 words.
+- **Length.** The current length is accepted. Chapter 8 is the longest chapter (about 9,000 words) and E5 is about 6,300 words.
 
 ## 6. Style, mathematics, and presentation
 
@@ -159,7 +161,7 @@ Do not propose these again unless you have a strong new reason. If you disagree,
   - Diagrams and lineage are mermaid, with left-to-right layout where a figure would otherwise be too wide.
 - **Rendering.** Markdown Preview Enhanced (Chrome/Puppeteer export) with KaTeX, in a serif font that matches the math. The `planner_check/tools/render/README.md` file reproduces the export headlessly.
 - **References.**
-  - About 180 entries, all checked against their source pages.
+  - 185 entries, all checked against their source pages.
   - More than eight authors are shortened to "et al.".
   - Labels with the same first-author surname and year take a/b suffixes, even when the authors are different people.
   - The year is the year of the venue; an earlier arXiv version does not change it. A conference name carries no year unless the year is part of a proceedings or workshop title (ECML, workshops). Exception: DreamerV3 (Hafner et al., 2023) is cited as its preprint, whose title differs from the 2025 *Nature* version noted in the entry.

@@ -913,7 +913,7 @@ Iterating, \(\|\Delta_k\|_\infty\le\gamma^k\|\Delta_0\|_\infty+2\gamma\varepsilo
 - Acting greedily on the exact \(Q^\pi\) never lowers the value at any state, so policy iteration with exact evaluation stops after finitely many improvements at an optimal policy; in Example A, improving the later decision changes which earlier action is better.
 - The contraction argument covers exact expectations over a table; sampled updates add noise, and fitted functions follow each backup with a projection that need not contract, which is where Part II starts.
 - Adding \(\gamma\Phi(s')-\Phi(s)\) to the reward shifts every action value by \(-\Phi(s)\) and leaves every advantage and the optimal policies unchanged, so potential-based shaping can densify a sparse reward safely.
-- In the worst case, approximate policy iteration with evaluation error \(\varepsilon\) is guaranteed only to within \(2\gamma\varepsilon/(1-\gamma)^2\) of optimal, about \(2\times10^4\varepsilon\) at \(\gamma=0.99\).
+- In the worst case, approximate policy iteration with evaluation error at most \(\varepsilon\) in sup-norm is guaranteed only to within \(2\gamma\varepsilon/(1-\gamma)^2\) of optimal, about \(2\times10^4\varepsilon\) at \(\gamma=0.99\).
 
 **Further reading**
 
@@ -2976,7 +2976,7 @@ L^{\mathrm{PPO}}(\theta,\phi)
 \mathcal H\!\left(\pi_\theta(\cdot\mid s_i)\right).
 \]
 
-Here \(\mathcal H(\pi_\theta(\cdot\mid s_i))\) is the candidate policy's entropy ([Section 6.1](#entropy-definition)). The bonus discourages the policy from collapsing to near-deterministic choices early, which would end the on-policy exploration that sampling provides ([Why stochastic policies](#why-stochastic-policies)). Entropy can still collapse in long runs, so [Appendix C.3](#appendix-c-3) lists it among the quantities to monitor. On a bounded action set, \(\mathcal H(P)=\log\operatorname{vol}(\mathcal A)-D_{\mathrm{KL}}(P\,\|\,\mathrm{Unif})\), so the bonus is a KL penalty toward the uniform distribution. If actor and critic share part of a network, each term of this loss can update the shared parameters.
+Here \(\mathcal H(\pi_\theta(\cdot\mid s_i))\) is the candidate policy's entropy ([Section 6.1](#entropy-definition)). The bonus discourages the policy from collapsing to near-deterministic choices early, which would end the on-policy exploration that sampling provides ([Why stochastic policies](#why-stochastic-policies)). Entropy can still collapse in long runs, so [Appendix C.3](#appendix-c-3) lists it among the quantities to monitor. On a bounded action set, \(\mathcal H(P)=\log\operatorname{vol}(\mathcal A)-D_{\mathrm{KL}}(P\,\|\,\mathrm{Unif})\), so the bonus is a KL penalty toward the uniform distribution. It covers only the current decision, because the advantages contain no later entropies, whereas SAC ([Section 7.3](#sec-7-3)) counts the entropy of every later state as well. With \(c_H>0\) and exact, unstandardized advantages, a tabular softmax policy is stationary under this loss, in expectation over the sampled actions, when \(\pi(\cdot\mid s)\propto e^{Q^\pi(s,\cdot)/c_H}\) at the visited states, and an MDP can have several such policies ([Asadi and Littman, 2017](#ref-asadi-2017)). If actor and critic share part of a network, each term of this loss can update the shared parameters.
 
 For continuous actions, [Appendix B.4](#appendix-b-4-ppo-ratios) forms one joint ratio over all action coordinates and treats transformed and clipped actions, and [Appendix B.5](#appendix-b-5) gives the entropy conventions.
 
@@ -3788,6 +3788,8 @@ With no proximal term (\(\eta_k=0\)) this is the tilt of \(\pi_{\mathrm{ref}}\) 
 
 *Proof.* With \(U':=Q^{\pi_k}+\eta_k\log\pi_k+\beta\log\pi_{\mathrm{ref}}\), the objective equals \(\mathbb E_q[U']+(\eta_k+\beta)\mathcal H(q)\). On a finite or bounded action set, \(\mathcal H(q)=-D_{\mathrm{KL}}(q\,\|\,\mathrm{unif})+\text{const}\), where the uniform law is only the base measure of the entropy (\(\pi_{\mathrm{ref}}\) is already inside \(U'\)). The objective is therefore [Eq. (6.2)](#eq-6-2) with utility \(U'\), the uniform law as \(q_{\mathrm{ref}}\), and temperature \(\eta_k+\beta\). \(\square\)
 
+With exact action values, a starting policy with the same support as \(\pi_{\mathrm{ref}}\), and \(\eta_k=0\) or steps \(1/\eta_k\) that are not summable, iterating this step leads to the optimal policy of the objective regularized toward \(\pi_{\mathrm{ref}}\) ([Definition 8.5](#proximal-vs-regularizer)) when the action values also subtract \(\beta D_{\mathrm{KL}}(\pi_k\,\|\,\pi_{\mathrm{ref}})\) at every later state. With the ordinary \(Q^{\pi_k}\) it generally does not.
+
 <a id="proximal-vs-regularizer"></a>
 
 <a id="def-8-7"></a>
@@ -4157,12 +4159,12 @@ A two-component mixture can instead place one component at each of \(\pm1\) and 
 > - **Fixes:** reward-weighted regression ([Peters and Schaal, 2007](#ref-peters-2007)) weights by reward, not advantage.
 > - **Idea:** supervised regression on replayed actions, weighted by \(\exp(\widehat A/\eta)\).
 > - **Data:** off-policy replay or fixed dataset
-> - **Cost:** cannot propose actions absent from the data; weights must be clipped; return-based advantages are noisy.
+> - **Cost:** the target adds no actions absent from the data; weights must be clipped; return-based advantages are noisy.
 > - **Knobs:** temperature \(\eta\), weight cap \(w_{\max}\), \(\lambda\), replay size.
 
 **Bottleneck.** MPO's weak point is that its critic must score candidate actions the data never tried. When that extrapolation cannot be trusted, most acutely with a fixed dataset, the only reliable evidence is the recorded actions and the returns that followed them.
 
-**Design choice.** Advantage-Weighted Regression (AWR) reduces policy improvement to supervised learning on the data already in hand. Plain **behavior cloning** fits a policy by maximum likelihood to recorded state–action pairs, and AWR weights that fit so that better-than-baseline actions are imitated more strongly. The weights come from the same exponential tilt as MPO's, but with the behavior policy as reference and an advantage as utility, so the policy can only reweight what was recorded. No new actions are proposed and no critic is queried at unseen actions.
+**Design choice.** Advantage-Weighted Regression (AWR) reduces policy improvement to supervised learning on the data already in hand. Plain **behavior cloning** fits a policy by maximum likelihood to recorded state–action pairs, and AWR weights that fit so that better-than-baseline actions are imitated more strongly. The weights come from the same exponential tilt as MPO's, but with the behavior policy as reference and an advantage as utility, so the target can only reweight what was recorded, and no critic is queried at unseen actions.
 
 **Data, targets, and updates.** At each state, the ideal target multiplies the behavior action probabilities by an exponential advantage weight and then normalizes them. For a fixed advantage evaluator \(\widehat A\) and temperature \(\eta>0\), write
 
@@ -4245,10 +4247,10 @@ Each method below is a choice of the ingredients of [Eq. (8.1)](#eq-8-9), or an 
 | Policy iteration ([Section 2.5](#sec-2-5)) | \(Q^{\pi_k}\) | None: the limit \(\eta_k\to0\) | None | Exact greedy table |
 | Tabular softmax natural policy gradient ([Section 6.3](#sec-6-3); [Kakade, 2001](#ref-kakade-2001)) | \(Q^{\pi_k}\) or \(A^{\pi_k}\) | \(D_{\mathrm{KL}}(q\Vert\pi_k)\) with fixed \(\eta\) | None | Exact: the logits add the scaled values |
 | TRPO ([Section 6.4](#sec-6-4)) | Sampled advantages under frozen visitation | Old-to-new budget: \(D_{\mathrm{KL}}(\pi_{\theta_k}\Vert\pi_\theta)\) at most \(\delta_{\mathrm{KL}}\), averaged over sampled states | None | Natural-gradient step and line search |
-| PPO ([Section 6.5](#sec-6-5)) | GAE advantages | Ratio clipping as a proxy; no KL term in the clipped objective and no hard bound | Optional entropy bonus | First-order epochs on the clipped surrogate |
+| PPO ([Section 6.5](#sec-6-5)) | GAE advantages | Ratio clipping as a proxy; no KL term in the clipped objective and no hard bound | Optional entropy bonus, in the actor loss only (current decision, not later entropies) | First-order epochs on the clipped surrogate |
 | SAC ([Section 7.3](#sec-7-3)) | Soft critic \(Q_{\phi_k}\) | None: a full soft policy-iteration step | Entropy with \(\beta=\alpha_{\mathrm{ent}}\): KL to the uniform distribution up to sign and a constant; temperature fixed or adapted | Actor-to-target \(D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\mathrm{soft},k})\), reparameterized |
 | MPO ([Section 8.3](#sec-8-3)) | \(\widehat Q^{\pi_k}\) | Target-to-old budget: \(\mathbb E_{S\sim\nu}D_{\mathrm{KL}}(q\Vert\pi_k)\) at most \(\epsilon_{\mathrm{KL}}\), averaged over replay states | None | Weighted maximum likelihood: target-to-actor \(D_{\mathrm{KL}}(\widetilde\pi_{k+1}\Vert\pi_\theta)\), under an old-to-new budget \(\mathbb E_{S\sim\nu}D_{\mathrm{KL}}(\pi_k\Vert\pi_\theta)\le\epsilon_{\mathrm{proj}}\) (a departure, below) |
-| AWR ([Section 8.4](#sec-8-4)) | \(\widehat A\) from behavior returns | KL to \(\mu\) with fixed \(\eta\), when the data come from \(\pi_k\) (the step is then PMD) | KL to \(\mu\), when the dataset is fixed | Weighted maximum likelihood on recorded actions |
+| AWR ([Section 8.4](#sec-8-4)) | \(\widehat A\) from behavior returns | KL to \(\mu\) with fixed \(\eta\), when the data come from \(\pi_k\) (the step is then PMD); with a replay buffer of recent policies, the anchor is their mixture \(\mu\), which moves with training but lags \(\pi_k\) | KL to \(\mu\), when the dataset is fixed | Weighted maximum likelihood on recorded actions |
 | **Methods of the optional extensions** | | | | |
 | IQL ([Section E2.2](#sec-9-3)) | In-sample \(Q-V\) from expectile backups | None | KL to \(\mu\), the dataset's behavior policy, through \(\eta\) | Weighted maximum likelihood on recorded actions, as in AWR |
 | PPO-based RLHF ([Section E4.1](#ext-sequences-1)) | Reward-model score \(r_\varphi\) of the complete output; GAE advantages from a token-level critic, which also absorb the KL term placed in the reward | Ratio clipping, as for PPO | \(\beta D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\mathrm{ref}})\) to the frozen SFT model, with the sampled k1 estimate placed in the reward | First-order epochs on the clipped surrogate |
@@ -4257,7 +4259,7 @@ Each method below is a choice of the ingredients of [Eq. (8.1)](#eq-8-9), or an 
 | GRPO and DAPO ([Section E5.1](#ext-sequences-3), [Section E5.2](#sec-erlvr-1)) | Group-relative score of a verifier or reward-model utility; no critic | Ratio clipping (DAPO: decoupled bounds) | GRPO: \(\beta\) times the k3 penalty to the frozen reference, whose expected gradient is that of the reference-to-actor KL \(D_{\mathrm{KL}}(\pi_{\mathrm{ref}}\Vert\pi_\theta)\) ([Proposition E5.3](#prop-e3-8)). DAPO: \(\beta=0\), no anchor | First-order epochs on the clipped tokenwise surrogate |
 | Kimi k1.5 ([Section E5.1](#ext-sequences-3); [Kimi Team, 2025](#ref-kimi-2025)) | Outcome reward \(r\) of the complete output; mean sampled reward as baseline, no value network | \(\tau D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\theta_k})\) to the current iterate, so \(\eta_k=\tau\) | None | Squared-error regression on the log ratio of the tilt \(\pi_{\theta_k}e^{r/\tau}/Z\), on samples from \(\pi_{\theta_k}\) |
 | Best-of-n and rejection-sampling fine-tuning ([Section E5.4](#ext-sequences-5)) | Best-of-n: log reward quantile \(\log G_x(r)\) (continuous rewards). Fine-tuning: the verifier's 0/1 verdict | Best-of-n: none. Fine-tuning: the tilt of the current policy \(\pi_k\), with the indicator utility in the limit \(\eta_k\to0\), which conditions \(\pi_k\) on success | Best-of-n: \(\beta=1/(n-1)\) to \(\pi_{\mathrm{ref}}\) ([Proposition E5.6](#prop-e3-14)). Fine-tuning: none | Best-of-n: none, sampling at inference. Fine-tuning: maximum likelihood on the accepted samples, a target-to-actor KL |
-| AlphaZero ([Section E3.3](#ext-models-3)) | Search value \(\bar Q(s,\cdot)\) backed up through the tree | Reversed direction: \(\lambda_ND_{\mathrm{KL}}(P_\theta\Vert q)\) to the network prior, with \(\lambda_N\) shrinking as simulations accumulate; the visit distribution approximately solves this problem ([Remark E3.2](#rem-e2-2), [Theory 8.3](#theory-8-5)) | None | Target-to-actor KL: cross-entropy of the network to the search policy on self-play positions |
+| AlphaZero ([Section E3.3](#ext-models-3)) | Search value \(\bar Q(s,\cdot)\) backed up through the tree | Reversed direction: \(\lambda_ND_{\mathrm{KL}}(P_\theta\Vert q)\) to the network prior, with \(\lambda_N\) tending to zero as simulations accumulate; the visit distribution approximately solves this problem ([Remark E3.2](#rem-e2-2), [Theory 8.3](#theory-8-5)) | None | Target-to-actor KL: cross-entropy of the network to the search policy on self-play positions |
 | GFlowNet trained by Ent-PPO ([Section E8.5](#extension-gflownets-5); [Zykova-Myzina et al., 2026](#ref-zykova-2026)) | Soft advantage of the control problem of [Section E8.4](#extension-gflownets-4) at unit temperature, with \(P_B\) fixed; GAE from a learned value network | \(D_{\mathrm{KL}}(\pi_\theta\Vert\pi_k)\) at unit weight, which the unit-temperature soft step produces; ratio clipping limits the step, as in PPO, without a bound | None beyond the entropy absorbed in the KL | First-order epochs on the clipped surrogate |
 
 Three kinds of method depart from [Eq. (8.1)](#eq-8-9), and a fourth sets one of its terms to zero.
@@ -4277,7 +4279,7 @@ Two main-line families are not rows. DDPG and TD3 are the SAC row at \(\alpha_{\
 - The realized one-step improvement equals the ideal improvement plus the change due to fitting, so fitting error can consume the margin. On Example B at \(\alpha_{\mathrm{ent}}=0.1\), a single truncated Gaussian fitted by reverse KL keeps the return but loses a mode, and one fitted by forward KL loses return (numerical fits).
 - Target-to-actor KL is weighted maximum likelihood, and a Gaussian fit to weighted candidates is moment matching: on Example B its mode sits at the worst candidate, a squashed Gaussian's best case at the peaks \(\pm1\) is a 1.3% dip ([Theory 8.8](#theory-7-7)), and a two-component mixture can hold both.
 - The policy family fixes what the optimizer can use: ratios (TRPO, PPO), densities and reparameterization (SAC), weighted likelihood (MPO, AWR), or critic action gradients (DDPG, TD3).
-- MPO tilts sampled candidates under one KL budget, then fits the actor by weighted maximum likelihood under a second, which slows the covariance collapse of the fit. AWR weights recorded actions by \(\exp(\widehat A/\eta)\) and cannot propose new actions.
+- MPO tilts sampled candidates under one KL budget, then fits the actor by weighted maximum likelihood under a second, which slows the covariance collapse of the fit. AWR weights recorded actions by \(\exp(\widehat A/\eta)\), and its target adds no new actions.
 - Each guarantee behind these rules assumes exact action values, tabular policies, or statewise improvement; [Chapter 9](#sec-10) collects which survive sampled data, fitted functions and off-policy reuse.
 
 **Further reading**
@@ -4541,8 +4543,9 @@ flowchart LR
 | Fixed dataset (offline) | FQI ([4.1](#sec-4-1)); AWR on recorded data ([8.4](#sec-8-4)); IQL ([E2.2](#sec-9-3)); the strategies of [E2.1](#sec-9-2); DPO ([E4.3](#ext-sequences-4)); action chunking and weighted flow matching on demonstrations or a fixed dataset ([E6](#extension-robotics), [E7](#extension-flow)) | As for replay, but gaps can never be filled by interaction, so improvement must stay inside what the data support | The policy prefers unsupported actions whose values are extrapolated upward ([Example 3.9](#coverage-counterexample)) |
 | Model-generated (usually mixed with replayed real data) | Dreamer ([E3.4](#ext-models-4)) and MuZero ([E3.3](#ext-models-3)) with learned models; UCT and AlphaZero search with the true rules as a simulator and train on real self-play games | A learned model accurate where the policy goes; rollouts short enough to stay in states the model was trained on (with the true rules, only the search budget limits accuracy) | The policy exploits learned-model error ([Section E3.1](#ext-models-1)); errors compound with the rollout horizon |
 
-Three notes on the table:
+Four notes on the table:
 
+- **On-policy.** A regime is called on-policy here when each batch is collected by the current iterate. Later gradient steps on that batch are off-policy in the sense of [Definition 3.1](#def-3-1): PPO reweights their actions by ratios, while the states remain those of the collection policy, and iterative DPO's preference loss applies no importance correction.
 - **Single use.** TRPO's line search is the one exception to "no ratio": within its single step it scores candidate parameters through ratios to the collection policy (route (a)). GRPO with one gradient step per batch has ratio one, so its clipping is inactive.
 - **Fixed dataset.** Iterative DPO refreshes the preference pairs from the current policy each round, so it belongs with the on-policy rows, not here. Action chunking and weighted flow matching, used with replay, fall in the off-policy replay row.
 - **GFlowNets.** GFlowNets ([E8](#extension-gflownets)) trained by balance losses sample trajectories on-policy or off-policy, and fall in the first or third row accordingly; Ent-PPO ([E8.5](#extension-gflownets-5)) reuses each on-policy batch for several clipped epochs, as PPO does, and falls in the second.
@@ -4565,9 +4568,9 @@ Two further choices, the policy family ([Section 8.2](#sec-8-6)) and whether a m
 | MPO ([Section 8.3](#sec-8-3)) | Q-critic on Expected-SARSA (one-step Retrace) targets, delayed target network | Weighted likelihood on a tilted target | Improvement and projection KL budgets | Expected return |
 | AWR ([Section 8.4](#sec-8-4)) | Return-based baseline | Weighted likelihood on recorded actions | Temperature \(\eta\) (KL penalty toward behavior); no actor constraint | Expected return |
 | IQL ([Section E2.2](#sec-9-3)) | Q-critic with delayed target; expectile \(V\) over dataset actions | Weighted likelihood on recorded actions | Temperature \(\eta\); expectile level \(\tau_{\mathrm{exp}}\) caps the backup at supported actions | Expected return |
-| Dreamer ([Section E3.4](#ext-models-4)) | Critic on imagined \(\lambda\)-returns; slow critic copy as target (V2) or regularizer (V3) | Pathwise through the learned model or score function, depending on the version | None | Expected return plus entropy (V2 onward) |
-| AlphaZero / MuZero ([Section E3.3](#ext-models-3)) | Value head on game outcomes (MuZero on Atari: \(n\)-step values bootstrapped from the search value) | Likelihood fit to the search policy | Reversed-KL proximal term to the network prior inside the search target, weight \(\lambda_N\) shrinking with the simulation count ([Remark E3.2](#rem-e2-2)); \(\tau_{\mathrm{visit}}\) sharpens the target | Game outcome (MuZero on Atari: discounted return) |
-| GRPO ([Section E5.1](#ext-sequences-3)) | None: group-relative baseline | Score function, tokenwise | Ratio clipping (inactive with one gradient step per batch) | Verifier or reward-model score minus \(\beta\cdot\)KL to a fixed reference (DAPO: \(\beta=0\)) |
+| Dreamer ([Section E3.4](#ext-models-4)) | Critic on imagined \(\lambda\)-returns; slow critic copy as target (V2) or regularizer (V3) | Pathwise through the learned model or score function, depending on the version | None | Expected return, with an entropy bonus in the actor loss (V2 onward) |
+| AlphaZero / MuZero ([Section E3.3](#ext-models-3)) | Value head on game outcomes (MuZero on Atari: \(n\)-step values bootstrapped from the search value) | Likelihood fit to the search policy | Reversed-KL proximal term to the network prior inside the search target, weight \(\lambda_N\) tending to zero as the simulation count grows ([Remark E3.2](#rem-e2-2)); \(\tau_{\mathrm{visit}}\) sharpens the target | Game outcome (MuZero on Atari: discounted return) |
+| GRPO ([Section E5.1](#ext-sequences-3)) | None: group-relative baseline | Score function, tokenwise | Ratio clipping (inactive with one gradient step per batch) | Verifier or reward-model score, with a k3 penalty toward a fixed reference in the loss, not in the reward (DAPO: \(\beta=0\)) |
 | DPO ([Section E4.3](#ext-sequences-4)) | None: implicit reward | Preference likelihood | None | KL-regularized preference fit, through \(\beta\) |
 
 The axes are coupled, so changing one choice forces others:
@@ -5162,7 +5165,7 @@ where \(\lambda_N\) weights the KL term. The solution is, with \(c>\max_a\bar Q(
 y(a)=\frac{\lambda_N\,P_\theta(a\mid s)}{c-\bar Q(s,a)},
 \]
 
-the rational reweighting of [Eq. (8.3)](#eq-8-2), and \(\lambda_N\) shrinks as simulations accumulate ([Grill et al., 2020](#ref-grill-2020)). In the notation of [Eq. (8.1)](#eq-8-9), the target uses the search value \(\bar Q\) as utility and the network prior \(P_\theta\) as the anchor of a proximal term with the KL in the reversed direction. The second line of [Eq. (8.1)](#eq-8-9) is the cross-entropy fit of [Eq. (E3.2)](#eq-new-az-loss), and [Section 8.5](#sec-8-5) lists AlphaZero among the methods that reverse the KL direction.
+the rational reweighting of [Eq. (8.3)](#eq-8-2), and \(\lambda_N\) tends to zero as simulations accumulate, roughly as the inverse square root of the node's total visit count \(\sum_bN(s,b)\) ([Grill et al., 2020](#ref-grill-2020)). In the notation of [Eq. (8.1)](#eq-8-9), the target uses the search value \(\bar Q\) as utility and the network prior \(P_\theta\) as the anchor of a proximal term with the KL in the reversed direction. The second line of [Eq. (8.1)](#eq-8-9) is the cross-entropy fit of [Eq. (E3.2)](#eq-new-az-loss), and [Section 8.5](#sec-8-5) lists AlphaZero among the methods that reverse the KL direction.
 
 <a id="alg-e2-1"></a>
 
@@ -5527,7 +5530,7 @@ with \(R^{\mathrm{gold}}(0)=0\) and coefficients \(\alpha_{\mathrm{bon}},\beta_{
 
 </div>
 
-Four mitigations of overoptimization map onto earlier mechanisms. The KL penalty to \(\pi_{\mathrm{ref}}\) ([Section E4.1](#ext-sequences-1)) keeps the policy where the reward model was trained, like the offline support constraint of [Section E2.1](#sec-9-2). Ensembles of reward models act like TD3's minimum ([Section 7.2](#sec-7-2)) and share its weakness of correlated errors. Early stopping on a held-out human or gold evaluation follows the separation of selection from reporting in [Appendix C.4](#sec-9-5). Refreshing the reward model on samples from the current policy is the online data collection that offline learning lacks.
+Four mitigations of overoptimization map onto earlier mechanisms. The KL penalty to \(\pi_{\mathrm{ref}}\) ([Section E4.1](#ext-sequences-1)) keeps the policy where the reward model was trained, like the offline support constraint of [Section E2.1](#sec-9-2). Ensembles of reward models act like TD3's minimum ([Section 7.2](#sec-7-2)) and share its weakness of correlated errors. Unlike TD3's actor, which climbs one critic, a policy optimized against the minimum selects by the minimum itself, so it can exploit positive errors even when the models' errors are independent. Early stopping on a held-out human or gold evaluation follows the separation of selection from reporting in [Appendix C.4](#sec-9-5). Refreshing the reward model on samples from the current policy is the online data collection that offline learning lacks.
 
 Removing the explicit reward model need not remove the failure. [Rafailov et al., 2024](#ref-rafailov-2024) report that DPO-style methods, whose implicit reward is \(\beta\log(\pi_\theta/\pi_{\mathrm{ref}})\) (derived in [Section E4.3](#ext-sequences-4)), overoptimize it in a similar way, with quality deteriorating at higher KL budgets.
 
@@ -5784,7 +5787,7 @@ All reported gains over PPO, GRPO and preference-optimization baselines are the 
 > - **Fixes:** PPO's value network, which for language models is as large as the policy.
 > - **Idea:** sample several outputs per prompt and standardize each reward within its group to get its advantage.
 > - **Data:** on-policy, fresh group per prompt
-> - **Cost:** groups with equal rewards give no signal; length and difficulty biases, and for graded scores a changed direction within a prompt (below).
+> - **Cost:** groups with equal rewards give no signal; a length bias, a difficulty bias (for binary scores, once \(M\ge4\)), and for graded scores a changed direction within a prompt (below).
 > - **Knobs:** group size, \(\epsilon_{\mathrm{clip}}\), \(\beta\).
 
 **Bottleneck.** The PPO stage of [RLHF](#ext-sequences-1) needs a token-level critic to estimate advantages, and for a language model that critic is a second network as large as the policy.
@@ -5896,7 +5899,7 @@ Clipping is the per-step control relative to \(\pi_{\theta_k}\), whereas the \(\
 
 *Proof.* At one fixed history, the value is [Proposition B.9.1](#prop-b-9-1) at \(\theta=\theta_k\), and the gradient is [Proposition B.9.2](#prop-b-9-2); [Example B.9.3](#ex-b-9-3) works a numerical example. \(\square\)
 
-**Dropping the reference penalty.** RLVR recipes such as DAPO set \(\beta=0\), on the argument that training on long chain-of-thought outputs (step-by-step reasoning written before the answer) moves the policy far from the initial model anyway ([Yu et al., 2025](#ref-yu-2025-dapo)). The penalty has two jobs ([Section E4.1](#ext-sequences-1)), and the second, keeping generation where the reward model was trained, has no counterpart when a program checks the answer. Without the penalty the bound [Eq. (E4.4)](#eq-e3-4) no longer applies. Policy change is then limited only by the step size and, when a batch is reused for several gradient steps, by clipping, so the policy can drift as PPO does in control ([Section 8.1](#proximal-vs-regularizer)). Entropy collapse, the main failure DAPO reports for this regime, is treated in [Section E5.3](#sec-erlvr-2).
+**Dropping the reference penalty.** RLVR recipes such as DAPO set \(\beta=0\), on the argument that training on long chain-of-thought outputs (step-by-step reasoning written before the answer) moves the policy far from the initial model anyway ([Yu et al., 2025](#ref-yu-2025-dapo)). The penalty has two jobs ([Section E4.1](#ext-sequences-1)), and the second, keeping generation where the reward model was trained, has no counterpart when a program checks the answer. The bound [Eq. (E4.4)](#eq-e3-4) does not settle the choice. It describes the optimum of [Eq. (E4.2)](#eq-e3-2), whose KL is taken over complete outputs, and GRPO's per-token penalty in the loss does not optimize that objective even with \(\beta>0\). Without any penalty, policy change is limited only by the step size and, when a batch is reused for several gradient steps, by clipping, so the policy can drift as PPO does in control ([Section 8.1](#proximal-vs-regularizer)). Entropy collapse, the main failure DAPO reports for this regime, is treated in [Section E5.3](#sec-erlvr-2).
 
 <a id="extension-sequences-1-4"></a>
 
@@ -5926,7 +5929,7 @@ With \(n_{\mathrm{grad}}=1\), \(\rho_t\equiv1\) at \(\theta_k\) and clipping is 
 
 <a id="extension-sequences-1-5"></a>
 
-**Length and difficulty biases.** The per-output length normalization \(1/T_{i,g}\) and the group standard deviation \(s_{u,i}\) are design choices with side effects (Dr. GRPO; [Liu et al., 2025b](#ref-liu-2025-drgrpo)). The score-function gradient of expected output utility gives every token of an output the same weight \(\widehat u^{\mathrm{rel}}\). The division by length changes each token's weight to \(\widehat u^{\mathrm{rel}}/T_{i,g}\), which depends on the output's length and produces a length bias. The division by the standard deviation reweights prompts and produces a difficulty bias. For graded scores, it also distorts the direction within a prompt.
+**Length and difficulty biases.** The per-output length normalization \(1/T_{i,g}\) and the group standard deviation \(s_{u,i}\) are design choices with side effects (Dr. GRPO; [Liu et al., 2025b](#ref-liu-2025-drgrpo)). The score-function gradient of expected output utility gives every token of an output the same weight \(\widehat u^{\mathrm{rel}}\). The division by length changes each token's weight to \(\widehat u^{\mathrm{rel}}/T_{i,g}\), which depends on the output's length and produces a length bias. The division by the standard deviation reweights prompts (for binary scores, once \(M\ge4\)) and so produces a difficulty bias. For graded scores, it also distorts the direction within a prompt.
 
 <a id="theory-e3-9"></a>
 
@@ -5954,9 +5957,9 @@ Two fixes remove the per-output factor \(1/T_{i,g}\), so that all tokens of a gr
 
 *Setting.* Binary utilities with success fraction \(\hat p_i\in(0,1)\) in group \(i\), ignoring \(\varepsilon_A\).
 
-*Claim.* The group standard deviation is \(s_{u,i}=\sqrt{\hat p_i(1-\hat p_i)}\), and a correct output receives relative score \(\sqrt{(1-\hat p_i)/\hat p_i}\). Plain centered scores have within-group variance \(\hat p_i(1-\hat p_i)\), which down-weights near-deterministic prompts. Standardizing gives every mixed group unit variance, so relative to plain centering it up-weights prompts the policy almost always fails or almost always solves.
+*Claim.* The group standard deviation is \(s_{u,i}=\sqrt{\hat p_i(1-\hat p_i)}\), and a correct output receives relative score \(\sqrt{(1-\hat p_i)/\hat p_i}\). Plain centered scores have within-group variance \(\hat p_i(1-\hat p_i)\), which down-weights near-deterministic prompts. Standardizing gives every mixed group unit variance, so relative to plain centering it up-weights prompts the policy almost always fails or almost always solves. This needs \(M\ge4\): for \(M=2\) or \(3\) every mixed group has the same \(s_{u,i}\), so all prompts are rescaled alike.
 
-*Why it matters.* The scale factor \(1/s_{u,i}\) is \(2\) at \(\hat p_i=1/2\) but about \(3.02\) at \(\hat p_i=1/8\), and a rare success at \(\hat p_i=1/8\) receives relative score about \(2.65\). Whether this reweighting is desirable is a curriculum choice. Removing the division leaves the plain centered score \(u_{i,g}-\bar u_i\).
+*Why it matters.* The scale factor \(1/s_{u,i}\) is \(2\) at \(\hat p_i=1/2\) but about \(3.02\) at \(\hat p_i=1/8\), and a rare success at \(\hat p_i=1/8\) receives relative score about \(2.65\). Whether this reweighting is desirable is a curriculum choice. Without clipping, length normalization and the reference penalty, the expected update for a prompt with success probability \(p\) tends, as \(M\to\infty\), to the gradient of \(2\arcsin\sqrt p\) instead of \(p\) ([Thrampoulidis et al., 2026](#ref-thrampoulidis-2026)). [Bay and Yearick, 2026](#ref-bay-2026) give the exact expectation at finite \(M\) for a one-logit Bernoulli prompt. Removing the division by \(s_{u,i}\) leaves the plain centered score \(u_{i,g}-\bar u_i\).
 
 *Proof.* For binary utilities the group mean is \(\hat p_i\) and the variance is \(\hat p_i(1-\hat p_i)\). A correct output has \(u-\bar u=1-\hat p_i\), so its score is \((1-\hat p_i)/\sqrt{\hat p_i(1-\hat p_i)}=\sqrt{(1-\hat p_i)/\hat p_i}\). At \(\hat p_i=1/8\) this is \(\sqrt7\approx2.65\) and \(1/s_{u,i}=8/\sqrt7\approx3.02\). \(\square\)
 
@@ -6148,12 +6151,12 @@ The same sample, select and refit loop is the expert iteration of [Section E3.3]
 
 **Key takeaways**
 
-- GRPO replaces the critic by a within-group baseline; centering is RLOO up to \(M/(M-1)\). The divisions by length and by standard deviation are biases: they reweight tokens by \(1/T\) and, for binary scores, prompts by difficulty; for graded scores the standard deviation also changes the direction within a prompt.
+- GRPO replaces the critic by a within-group baseline; centering is RLOO up to \(M/(M-1)\). The divisions by length and by standard deviation are biases: they reweight tokens by \(1/T\) and, for binary scores and \(M\ge4\), prompts by difficulty; for graded scores the standard deviation also changes the direction within a prompt.
 - The variants differ in ratio level, normalization, clipping and KL: GSPO forms one ratio per output, DAPO decouples the clip bounds and averages over tokens, and CISPO clips the importance weight rather than the update. GRPO's k3 penalty has the value of one KL direction but, at each sampled history, the gradient of the other ([Proposition E5.3](#prop-e3-8)).
 - Kimi k1.5 anchors its KL at the current iterate instead of the reference, so its target is the policy-mirror-descent tilt of the current policy ([Section E5.1](#ext-sequences-3), [Eq. (8.1)](#eq-8-9)); \(k\) exact steps compound to \(\pi_0e^{kr/\tau}\).
-- With \(\beta=0\) the KL bound no longer applies. For a softmax policy, to first order, entropy falls when probable outputs carry high advantage; DAPO's clip-higher and the covariance-based controls of [Cui et al., 2025b](#ref-cui-2025-entropy) are reported to counter the collapse.
+- With \(\beta=0\) no term anchors the policy to the reference. For a softmax policy, to first order, entropy falls when probable outputs carry high advantage; DAPO's clip-higher and the covariance-based controls of [Cui et al., 2025b](#ref-cui-2025-entropy) are reported to counter the collapse.
 - Rollouts from a separate inference engine or from older weights are off-policy; the truncated weight \(\min(\pi_{\mathrm{learner}}/\pi_{\mathrm{sampler}},C)\) corrects the mismatch at the price of some bias.
-- A tilt reweights within the reference's support, so it predicts that the trained model's pass@\(K\) advantage over the base model vanishes as \(K\) grows large, not that the base model wins; a likely cause of that reversal is diversity lost in training. ProRL reports solving tasks on which the base model fails at every tested \(K\), which shows expansion only if the base success probability is truly zero: for \(p\ll1/K\) a strong or compounded tilt predicts the same pattern.
+- A tilt by the verifier's verdict stays within the reference's support and raises every success probability strictly between \(0\) and \(1\), so it predicts that the trained model's pass@\(K\) advantage over the base model vanishes as \(K\) grows large, not that the base model wins; a likely cause of that reversal is diversity lost in training. ProRL reports solving tasks on which the base model fails at every tested \(K\), which shows expansion only if the base success probability is truly zero: for \(p\ll1/K\) a strong or compounded tilt predicts the same pattern.
 - Best-of-n is a tilt of reward rank with KL \(\log n-\tfrac{n-1}{n}\) under continuous rewards, and rejection sampling draws the KL-regularized target exactly. Rejection-sampling fine-tuning moves that selection into the policy. Selection suffices when the reference already succeeds with moderate probability and is useless when it never does.
 
 **Further reading**
@@ -6161,6 +6164,7 @@ The same sample, select and refit loop is the expert iteration of [Section E3.3]
 - [Shao et al., 2024](#ref-shao-2024): DeepSeekMath, where GRPO replaces PPO's value network by group-relative scores.
 - [Ahmadian et al., 2024](#ref-ahmadian-2024): REINFORCE and RLOO for RLHF, and why PPO's machinery is often unnecessary.
 - [Liu et al., 2025b](#ref-liu-2025-drgrpo): the length and standard-deviation biases of GRPO, and Dr. GRPO.
+- [Thrampoulidis et al., 2026](#ref-thrampoulidis-2026): the surrogate rewards that GRPO's normalization and related advantage-shaping rules optimize.
 - [Yu et al., 2025](#ref-yu-2025-dapo): DAPO: clip-higher, dynamic sampling and token-level loss.
 - [Zheng et al., 2025](#ref-zheng-2025-gspo): GSPO, sequence-level ratios and clipping.
 - [Cui et al., 2025b](#ref-cui-2025-entropy): the entropy mechanism of RL for reasoning models, and Clip-Cov and KL-Cov.
@@ -6237,11 +6241,11 @@ This is the regression target for a chunk critic \(Q_\phi(s_t,U_t)\). Its contin
 
 <a id="prop-e4-2"></a>
 
-**Proposition E6.2 (The chunk target is unbiased).** With an exact continuation value, \(\mathbb E\bigl[y^{\mathrm{chunk}}_{t,k}\mid s_t,U_t\bigr]=Q^\pi(s_t,U_t)\). No importance correction is needed for the \(h\) executed actions, and \(Q^\pi(s,U)\) depends on \(U\) only through the executed prefix \(U_{t,0:h-1}\), so the critic should receive that prefix, or \(h\) should equal \(H\).
+**Proposition E6.2 (The chunk target is unbiased).** With an exact continuation value, \(\mathbb E\bigl[y^{\mathrm{chunk}}_{t,k}\mid s_t,U_t\bigr]=Q^\pi(s_t,U_t)\). No importance correction is needed for the \(h\) executed actions, and \(Q^\pi(s,U)\) depends on \(U\) only through the executed prefix \(U_{t,0:h-1}\), so the critic should receive that prefix, or \(h\) should equal \(H\). Unbiasedness assumes that the stored actions \(U_{t,0:h-1}\) were fixed at \(s_t\), as when a chunk policy collects the data, or that next states and rewards are deterministic functions of state and action. Chunks cut from data whose later actions reacted to later states or rewards can bias the target.
 
-*Proof.* The rewards \(r_{t+1},\ldots,r_{t+h}\) are generated by the transitions that the executed prefix \(U_{t,0:h-1}\) controls, so given \((s_t,U_t)\) their expectation depends on \(U_t\) only through that prefix. The continuation \(V^\pi(s_{t+h})\) is the value of replanning from the next query state, which is what the execution rule prescribes. A true termination at the last executed step removes the continuation through \((1-d_{t+h})\), and an earlier one shortens the target, as in [Remark E6.3](#rem-e4-2a). Since the actions are inputs to the critic, no ratio between a behavior and a target chunk policy appears. \(\square\)
+*Proof.* The rewards \(r_{t+1},\ldots,r_{t+h}\) are generated by the transitions that the executed prefix \(U_{t,0:h-1}\) controls, so given \((s_t,U_t)\) their expectation depends on \(U_t\) only through that prefix. The continuation \(V^\pi(s_{t+h})\) is the value of replanning from the next query state, which is what the execution rule prescribes. A true termination at the last executed step removes the continuation through \((1-d_{t+h})\), and an earlier one shortens the target, as in [Remark E6.3](#rem-e4-2a). Since the actions are inputs to the critic, and under the assumption of the claim conditioning on them leaves the law of these transitions unchanged, no ratio between a behavior and a target chunk policy appears. \(\square\)
 
-The chunk target [Eq. (E6.1)](#eq-new-chunk-target) is the \(h\)-step return \(g^{(h)}_{t,k}\) of [Section 3.2](#sec-3-2) with the continuation of [Definition E6.1](#def-e4-1). From behavior data an ordinary \(h\)-step target needs the product of its importance ratios ([Section 3.4](#sec-9-1)). Here all \(h\) executed actions belong to the stored critic input \(U_t\), so the chunk target is of route (b) in [Proposition 3.8](#prop-9-2), with the chunk as the stored action. Q-chunking ([Li et al., 2025](#ref-li-2025-qc)) makes this argument for executing the whole chunk, and [Proposition E6.2](#prop-e4-2) states it for a prefix \(h\le H\).
+The chunk target [Eq. (E6.1)](#eq-new-chunk-target) is the \(h\)-step return \(g^{(h)}_{t,k}\) of [Section 3.2](#sec-3-2) with the continuation of [Definition E6.1](#def-e4-1). From behavior data an ordinary \(h\)-step target needs the product of its importance ratios ([Section 3.4](#sec-9-1)). Here all \(h\) executed actions belong to the stored critic input \(U_t\), so, under the assumption of [Proposition E6.2](#prop-e4-2), the chunk target is of route (b) in [Proposition 3.8](#prop-9-2), with the chunk as the stored action. If the data violate that assumption only mildly, so that replaying the recorded chunks open loop from each state nearly reproduces the recorded state–action distribution at each later step, the critic that evaluates the chunk policy cloned from those data has a bounded bias, and the bound is tight ([Li et al., 2026](#ref-li-2026-dqc)). The same condition does not bound the error of Q-learning that maximizes over chunks. Q-chunking ([Li et al., 2025](#ref-li-2025-qc)) makes the no-correction argument for executing the whole chunk, and [Proposition E6.2](#prop-e4-2) states it for a prefix \(h\le H\).
 
 <a id="alg-e4-1"></a>
 
@@ -6277,7 +6281,7 @@ If the process is observed only when options end, it is a semi-Markov decision p
 - A chunk policy outputs a joint distribution over \(H\) actions at each query; it can represent temporal correlations and, if the family is multimodal, several coherent plans.
 - Open-loop execution of a whole chunk lowers query frequency but cannot react to new observations within the chunk; receding-horizon execution applies a prefix \(h\le H\) and replans, so planned and executed actions differ.
 - The critic must evaluate the execution rule actually used, so a one-step critic evaluates a different policy; since \(Q^\pi(s,U)\) depends on \(U\) only through the executed prefix, the chunk critic should receive that prefix (or \(h=H\)).
-- The chunk target is an \(h\)-step return with a bootstrap at the next query state; because the actions are critic inputs, it needs no importance correction (Q-chunking).
+- The chunk target is an \(h\)-step return with a bootstrap at the next query state; because the actions are critic inputs and were fixed at the query state, it needs no importance correction (Q-chunking).
 - An executed chunk prefix is a semi-Markov option, and the chunk target is an SMDP backup of duration \(h\).
 - Imitation with chunks (ACT, Diffusion Policy) is behavior cloning and reproduces demonstrations; reward-based chunking adds a chunk critic.
 
@@ -6286,6 +6290,7 @@ If the process is observed only when options end, it is a semi-Markov decision p
 - [Zhao et al., 2023](#ref-zhao-2023): ACT: chunked action prediction for low-cost bimanual manipulation from demonstrations.
 - [Chi et al., 2023](#ref-chi-2023): Diffusion Policy: a diffusion actor producing action sequences with receding-horizon execution.
 - [Li et al., 2025](#ref-li-2025-qc): Q-chunking: temporal-difference learning on a chunk critic, with the no-correction argument for the multistep backup.
+- [Li et al., 2026](#ref-li-2026-dqc): Decoupled Q-chunking: when chunk critics are biased, and a policy with shorter chunks than its critic.
 
 ---
 
@@ -6455,12 +6460,12 @@ A diffusion policy generates an action by a chain of stochastic denoising steps,
 
 | Route | What is optimized | What it needs | Main cost or risk |
 |---|---|---|---|
-| (i) Weighted regression on improvement targets: energy-weighted flow matching ([Zhang et al., 2025a](#ref-zhang-2025-ewfm)); this extension | Flow-matching loss on behavior endpoints, weighted by a tilt of a critic or advantage | Behavior samples and weights from a critic; no log density and no gradient through the sampler | Improvement stays inside the behavior support; no built-in trust region; weights inherit critic error |
+| (i) Weighted regression on improvement targets: energy-weighted flow matching ([Zhang et al., 2025a](#ref-zhang-2025-ewfm)); this extension | Flow-matching loss on behavior endpoints, weighted by a tilt of a critic or advantage | Behavior samples and weights from a critic; no log density and no gradient through the sampler | The target stays inside the behavior support; no built-in trust region; weights inherit critic error |
 | (ii) Pathwise backpropagation through the sampler: Diffusion-QL ([Wang et al., 2023a](#ref-wang-2023-dql)); flow Q-learning ([Park et al., 2025](#ref-park-2025-fql)) | Critic value \(Q(s,a)\) of the generated action plus a behavior-cloning or distillation term | A critic differentiable in \(a\), and a differentiable sampler (flow Q-learning uses a one-step policy distilled from a flow-matching behavior policy) | Backpropagating through every denoising step is costly and can be unstable; actions can leave the behavior support, so the cloning term matters |
 | (iii) Policy gradient through the denoising chain or with a likelihood-free ratio: DPPO ([Ren et al., 2025](#ref-ren-2025-dppo)); ReinFlow ([Zhang et al., 2025b](#ref-zhang-2025-reinflow)); flow policy optimization ([McAllister et al., 2026](#ref-mcallister-2026-fpo)) | A PPO-type surrogate ([Section 6.5](#sec-6-5)) with per-step Gaussian likelihoods of the denoising chain, or with a ratio built from flow-matching losses | On-policy rollouts and advantage estimates; a stochastic denoising chain (DPPO, ReinFlow) or repeated loss evaluations (flow policy optimization) | Lower sample efficiency than off-policy methods; a multi-step chain adds wall-clock cost; noise-magnitude hyperparameters; the loss-based ratio is a surrogate, not a likelihood ratio |
 | (iv) Steering in noise space: DSRL ([Wagenmaker et al., 2025](#ref-wagenmaker-2025-dsrl)) | A policy over the input noise of a frozen generative actor, trained by ordinary RL on the resulting latent-action MDP | Black-box access to the frozen actor, rewards, and online rollouts | Exploration and improvement are limited by what the frozen actor can express |
 
-The first two routes are developed mainly for offline RL, where they work from a fixed dataset. The last two are developed mainly for online training, either fine-tuning a pretrained generative policy or training one from scratch. The support entries of the first two are the offline trade-off of the optional [Sections E2.1](#sec-9-2)–[E2.2](#sec-9-3). Weighted regression cannot propose actions outside the data, whereas a pathwise actor can, so it needs a cloning term, as TD3+BC does.
+The first two routes are developed mainly for offline RL, where they work from a fixed dataset. The last two are developed mainly for online training, either fine-tuning a pretrained generative policy or training one from scratch. The support entries of the first two are the offline trade-off of the optional [Sections E2.1](#sec-9-2)–[E2.2](#sec-9-3). Weighted regression's target puts no mass outside the behavior support, although a fitted sampler can stray through fitting and integration error. A pathwise actor is driven by the critic and can leave that support, so it needs a cloning term, as TD3+BC does.
 
 **Maximum-entropy targets.** Online maximum-entropy RL gives a diffusion actor a target of the same kind as the weighted regression of [Section E7.1](#extension-flow-1), an exponential tilt. The target is SAC's Boltzmann distribution \(\propto\exp(Q/\alpha_{\mathrm{ent}})\) of [Section 7.3](#sec-7-3), or the current policy tilted as in the policy mirror descent step, [Eq. (8.2)](#eq-8-1), and the diffusion model plays the role of the projection \(\ell_{\mathrm{proj}}\) of [Eq. (8.1)](#eq-8-9). Such an actor is not confined to the squashed Gaussian's single peak or boundary-hugging modes ([Theory 8.8](#theory-7-7)). A diffusion policy's *score* is the action gradient \(\nabla_a\log\pi(a\mid s)\), not the parameter score \(\nabla_\theta\log\pi_\theta(a\mid s)\) of [Section 5.1](#sec-5-1). [Ma et al., 2025](#ref-ma-2025-dpmd) propose reweighted score matching for online training of diffusion policies and build from it diffusion policy mirror descent (DPMD) and soft diffusion actor-critic, reporting gains over SAC on MuJoCo tasks. Their reweighted score matching reaches the tilt by weighting, an online counterpart of route (i). [Dong et al., 2025](#ref-dong-2025-maxentdp) (MaxEntDP) use a diffusion policy as the actor of the maximum-entropy objective. [Psenka et al., 2024](#ref-psenka-2024) (Q-score matching) relate a diffusion policy's score to the action gradient of a learned \(Q\)-function and update by differentiating only through the denoising model, a critic-gradient update like route (ii) that avoids backpropagating through the whole sampling chain.
 
@@ -6484,7 +6489,7 @@ where each \(\widehat{\mathcal L}_{\mathrm{CFM}}\) is a Monte Carlo average of t
 - Flow matching trains a velocity field by regression onto \(A-X_0\) along straight lines from noise to action; no log density is needed.
 - Because \(w\mu=\widetilde\pi\), the weighted loss equals unweighted regression on endpoints from the improved target, so weights realize the tilt directly. The optimum is the mean velocity, not the mean action, so, under the transport conditions of [Appendix B.10](#appendix-b-10), both modes of a bimodal target survive.
 - Fitting and ODE integration are separate approximation errors, and generated paths need not follow the straight training lines. Regression has no built-in trust region, and clipping the weights changes the target itself.
-- Four routes bring RL to generative actors: weighted regression needs neither a likelihood nor a sampler gradient, pathwise routes need critic gradients through the sampler or a distilled one-step policy, policy gradients need on-policy data and a tractable or surrogate ratio, and noise steering needs only black-box access. Weighting stays inside the behavior support; pathwise routes can leave it.
+- Four routes bring RL to generative actors: weighted regression needs neither a likelihood nor a sampler gradient, pathwise routes need critic gradients through the sampler or a distilled one-step policy, policy gradients need on-policy data and a tractable or surrogate ratio, and noise steering needs only black-box access. The weighted target stays inside the behavior support; pathwise routes can leave it.
 - Online maximum-entropy RL gives a diffusion actor the same kind of tilted target (SAC's Boltzmann distribution or a policy-mirror-descent step) with the diffusion model as the projection.
 - Reported RL fine-tuning of flow-based VLA policies ([Chen et al., 2025](#ref-chen-2025-pirl); [Lyu et al., 2026](#ref-lyu-2026-flow-vla)) rests on route (iii) and is evaluated on simulated benchmarks.
 - Outside the four routes, a GFlowNet objective (relative trajectory balance) can fit a reward tilt of a diffusion prior.
@@ -6741,6 +6746,8 @@ Reading a GFlowNet as entropy-regularized control ([Section E8.4](#extension-gfl
 **Training with PPO.** [Zykova-Myzina et al., 2026](#ref-zykova-2026) apply PPO to the control problem of [Theory E8.5](#theory-e6-5). With \(P_B\) fixed, the rewards \(\log P_B\) and \(\log R\) do not depend on the policy. Their Ent-PPO approximates soft policy iteration at unit temperature. Let \(\pi_k\) generate the paths, let \(A^{\pi_k}_{\mathrm{soft}}(s,a):=Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi_k(a\mid s)-V^{\pi_k}_{\mathrm{soft}}(s)\) be its soft advantage, which includes the entropy term \(-\log\pi_k\), and let \(\widehat A^{\mathrm{soft}}_k\) be its GAE estimate from a learned value network. At each visited state, maximizing the soft improvement objective \(\mathbb E_{a\sim\pi}[Q^{\pi_k}_{\mathrm{soft}}(s,a)-\log\pi(a\mid s)]\) over \(\pi\) is the same as maximizing \(\mathbb E_{\pi}[A^{\pi_k}_{\mathrm{soft}}]-D_{\mathrm{KL}}(\pi\,\|\,\pi_k)\), because the two differ only by a term that does not depend on \(\pi\).
 
 The loss is the PPO surrogate of [Section 6.5](#sec-6-5) with the ratio term clipped and this KL term, at unit weight, kept unclipped. In the ingredients of [Eq. (8.1)](#eq-8-9), the utility is \(U_k=\widehat A^{\mathrm{soft}}_k\), the proximal weight is \(\eta_k=1\) with \(\beta=0\), and the first line is already the full soft policy-iteration step. The [table of Section 8.5](#kl-direction-table) places this choice beside PPO and SAC. The unit weight is fixed by the entropy term, not tuned, so the clip range, not the KL weight, is the free control on how far the policy moves from \(\pi_k\) in the epochs on one batch. The authors report that without the KL term training plateaus at a worse level as the number of epochs per batch grows (with little effect at four epochs), and that without clipping it becomes unstable.
+
+**The usual entropy bonus does not reach this target.** PPO's entropy bonus ([Section 6.5](#sec-6-5)) appears only in the actor loss. It rewards the entropy of the current choice, while the advantages still estimate ordinary values. Ent-PPO also counts the entropy of later choices, in the return. Take a tree whose root leads either to an object \(x_1\) or to a node \(s'\) with two further objects \(x_2\) and \(x_3\), and let \(R=1\) for all three, so the target is \(1/3\) each. With the entropy in the return, \(s'\) has soft value \(\log2\) against \(0\) for \(x_1\), so the root chooses \(s'\) with probability \(2/3\), as required. With a unit-coefficient bonus in the loss only, and exact, unstandardized advantages, both root choices have ordinary value \(0\), and the stationary policy gives the objects \(1/2\), \(1/4\) and \(1/4\). A KL penalty placed in the loss instead of the reward differs in the same way ([Section E4.1](#ext-sequences-1)).
 
 [Niu et al., 2024](#ref-niu-2024) earlier trained GFlowNets with policy gradients, using a policy-dependent reward that links flow balance to the expected accumulated reward. [Zykova-Myzina et al., 2026](#ref-zykova-2026) report that policy-gradient training with such a reward omits an entropy correction when a batch is reused over several epochs, and that Ent-PPO converges faster and uses data more efficiently than standard GFlowNet objectives on synthetic and molecular benchmarks.
 
@@ -7627,6 +7634,10 @@ Andrychowicz, M., et al. (2021). What matters for on-policy deep actor-critic me
 
 Anthony, T., Tian, Z., and Barber, D. (2017). Thinking fast and slow with deep learning and tree search. In *Advances in Neural Information Processing Systems 30*. [arXiv:1705.08439](https://arxiv.org/abs/1705.08439).
 
+<a id="ref-asadi-2017"></a>
+
+Asadi, K., and Littman, M. L. (2017). An alternative softmax operator for reinforcement learning. In *Proceedings of ICML*. [arXiv:1612.05628](https://arxiv.org/abs/1612.05628).
+
 <a id="ref-azar-2024"></a>
 
 Azar, M. G., Guo, Z. D., Piot, B., Munos, R., Rowland, M., Valko, M., and Calandriello, D. (2024). A general theoretical paradigm to understand learning from human preferences. In *Proceedings of AISTATS*. [arXiv:2310.12036](https://arxiv.org/abs/2310.12036).
@@ -7650,6 +7661,10 @@ Barto, A. G., Sutton, R. S., and Anderson, C. W. (1983). Neuronlike adaptive ele
 <a id="ref-bartoldson-2025"></a>
 
 Bartoldson, B., et al. (2025). Trajectory balance with asynchrony: Decoupling exploration and learning for fast, scalable LLM post-training. In *Advances in Neural Information Processing Systems 38*. [arXiv:2503.18929](https://arxiv.org/abs/2503.18929).
+
+<a id="ref-bay-2026"></a>
+
+Bay, Y. Y., and Yearick, K. A. (2026). GRPO, Dr. GRPO, and DAPO are three operations on one number: The group-standard-deviation identity. [arXiv:2607.00152](https://arxiv.org/abs/2607.00152). Preprint.
 
 <a id="ref-beirami-2024"></a>
 
@@ -7947,6 +7962,10 @@ Levine, S., Kumar, A., Tucker, G., and Fu, J. (2020). Offline reinforcement lear
 
 Li, Q., Zhou, Z., and Levine, S. (2025). Reinforcement learning with action chunking. In *Advances in Neural Information Processing Systems 38*. [arXiv:2507.07969](https://arxiv.org/abs/2507.07969).
 
+<a id="ref-li-2026-dqc"></a>
+
+Li, Q., Park, S., and Levine, S. (2026). Decoupled Q-chunking. In *Proceedings of ICLR*. [arXiv:2512.10926](https://arxiv.org/abs/2512.10926).
+
 <a id="ref-lightman-2023"></a>
 
 Lightman, H., et al. (2024). Let's verify step by step. In *Proceedings of ICLR*. [arXiv:2305.20050](https://arxiv.org/abs/2305.20050).
@@ -8182,6 +8201,10 @@ Sutton, R. S., Mahmood, A. R., and White, M. (2016). An emphatic approach to the
 <a id="ref-sutton-barto-2018"></a>
 
 Sutton, R. S., and Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2nd ed.). MIT Press. [Publisher](https://mitpress.mit.edu/9780262039246/reinforcement-learning/).
+
+<a id="ref-thrampoulidis-2026"></a>
+
+Thrampoulidis, C., Mahdavi, S., and Deng, W. (2026). Advantage shaping as surrogate reward maximization: Unifying pass@K policy gradients. *Transactions on Machine Learning Research*. [arXiv:2510.23049](https://arxiv.org/abs/2510.23049).
 
 <a id="ref-tiapkin-2024"></a>
 
