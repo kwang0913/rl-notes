@@ -1,6 +1,6 @@
 # Review report: `reinforcement_learning_foundations_and_evolution.md`
 
-Reviewed 2026-12-19 against `planner_check/DESIGN_DECISIONS.md`. The findings were drafted without the archived previous report (`planner_check/archive/REVIEW_REPORT_2026-12-19.md`) and then checked against it and against the previous revision commit (6acc98c). Section 6 lists where they touch that round's changes; three proposals were revised so that none undoes a change the previous round made on purpose.
+Reviewed 2026-12-19 against `planner_check/DESIGN_DECISIONS.md`. The findings were drafted without the archived previous report (`planner_check/archive/REVIEW_REPORT_2026-12-19_round1.md`) and then checked against it and against the previous revision commit (6acc98c). Section 6 lists where they touch that round's changes; three proposals were revised so that none undoes a change the previous round made on purpose.
 
 **How the review was done.**
 - **Reading.** Every line of the 8,279-line source was read by one of twelve slice reviewers: front matter + Ch 1–2, Ch 3–4, Ch 5, Ch 6, Ch 7, Ch 8, Ch 9 + E1, E2–E3, E4, E5, E6–E8, and the Appendices.
