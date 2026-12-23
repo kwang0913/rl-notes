@@ -152,7 +152,8 @@ Do not propose these again unless you have a strong new reason. If you disagree,
 
 - **Prose.**
   - American spelling; no first person.
-  - Short sentences, one idea per paragraph.
+  - One claim per sentence, one idea per paragraph. The logic between claims is stated with plain connectives (since, so, whereas, "for example"). Avoid both extremes: several conditions or claims packed into one sentence or chained by semicolons and colons, and strings of short fragments that read like a talk. This replaces the earlier rule "short sentences".
+  - Algorithm cards and boxes, lists, tables, captions and proofs may stay terser than body text.
   - Every named result is a link (e.g. `[Theory 4.2](#theory-4-2)`).
   - No math in headings.
 - **Math.** KaTeX in Markdown, with `\( \)` inline and `\[ \]` display. Long derivations use `aligned`. The "Notation at a glance" page lists the main symbols; Appendix A lists only symbols with several meanings.
