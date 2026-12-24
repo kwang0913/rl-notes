@@ -1,6 +1,6 @@
 # Design decisions and conventions of the RL lecture notes
 
-Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (202 pages, about 94,700 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
+Document: `reinforcement_learning_foundations_and_evolution.md` (repository root), with the rendered `.pdf` beside it (206 pages, about 95,600 words). This file records how the notes are built and which trade-offs the author has already decided. It is meant for a reviewer who meets the notes for the first time.
 
 ## 1. Purpose and audience
 
@@ -70,7 +70,7 @@ Every chapter and extension follows the same frame:
   - Cost;
   - Knobs.
 - **Algorithm box.** A numbered box with hierarchical step numbers (1., 1.1, 1.1.1). The text cites steps as "step 2.3".
-- **Theory blocks.** Fields: *Setting*, *Claim*, *Why it matters*, *Proof*. A first reading may skip them unless the guide box names them.
+- **Theory blocks.** Fields: *Setting*, *Claim*, *Why it matters*, *Proof*. *Why it matters* is usually one or two sentences, longer only if every sentence adds something; applications and side remarks go after the block. A first reading may skip them unless the guide box names them.
 - **Running examples.** Example A (two-decision credit assignment) and Example B (two-peak action target) recur throughout, written "Example A (continued)".
 - **Close.** Each chapter ends with **Key takeaways** (each one stated no more strongly than the text supports) and **Further reading**.
 
